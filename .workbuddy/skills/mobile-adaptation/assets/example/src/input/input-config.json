@@ -1,0 +1,50 @@
+{
+  "axes": {
+    "move": {
+      "pc": {
+        "horizontal": { "negative": ["KeyA", "ArrowLeft"], "positive": ["KeyD", "ArrowRight"] },
+        "vertical": { "negative": ["KeyW", "ArrowUp"], "positive": ["KeyS", "ArrowDown"] }
+      },
+      "mobile": { "type": "joystick", "radius": 72, "deadZone": 0.12 }
+    }
+  },
+  "actions": {
+    "jump": {
+      "pc": ["Space"],
+      "mobile": { "type": "button", "label": "跳", "x": -230, "y": -230, "radius": 60 }
+    },
+    "attack": {
+      "pc": ["KeyJ", "Mouse0"],
+      "mobile": {
+        "type": "button",
+        "label": "攻击",
+        "x": -110,
+        "y": -150,
+        "radius": 70,
+        "drag": { "look": "look", "sensitivity": 0.6 }
+      }
+    },
+    "aim": {
+      "pc": ["Mouse2"],
+      "mode": "toggle",
+      "mobile": { "type": "button", "label": "瞄准", "x": -110, "y": -320, "radius": 56 }
+    },
+    "interact": {
+      "pc": ["KeyE"],
+      "mobile": {
+        "type": "button",
+        "label": "交互",
+        "x": -250,
+        "y": -100,
+        "radius": 56,
+        "hidden": true
+      }
+    }
+  },
+  "looks": {
+    "look": {
+      "pc": { "requireButton": null, "sensitivity": 1 },
+      "mobile": { "sensitivity": 1, "deadZonePx": 2 }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "engine": "js",
+  "host": "workbuddy",
+  "skills": [
+    {
+      "id": "workbuddy:js:export-config",
+      "name": "export-config",
+      "description": "Craft WorkBuddy 项目专用；导出当前 2D / Phaser 工程的资源与可调参数配置；新增资源槽、修改配置、构建或上传前排查时使用。",
+      "entrypoint": "skills/export-config/SKILL.md"
+    },
+    {
+      "id": "workbuddy:js:mobile-adaptation",
+      "name": "mobile-adaptation",
+      "description": "用户要求手机或触屏支持，或维护已有移动端操作时使用。按需接入触控、摇杆、按钮与视角输入；普通桌面生成不自动启用。",
+      "entrypoint": "skills/mobile-adaptation/SKILL.md"
+    },
+    {
+      "id": "workbuddy:js:mobile-compat-qa",
+      "name": "mobile-compat-qa",
+      "description": "根据 JS/JS3D 游戏的移动端 QA 报告或具体机型故障定位并修复遮挡、超框、触控失效、音频、暂停恢复、卡顿和启动黑白屏及回归问题。 复用现有屏幕与输入适配机制；普通新游戏制作不因此启动完整兼容性审计。",
+      "entrypoint": "skills/mobile-compat-qa/SKILL.md"
+    },
+    {
+      "id": "workbuddy:js:platform-services",
+      "name": "platform-services",
+      "description": "用户要求排行榜、排名、存档、保存进度、跨设备同步或多人联机时使用，按引擎入口的平台能力规则选择并接入 Craft 服务。只安装本次所需模块，身份为云服务依赖。",
+      "entrypoint": "skills/platform-services/SKILL.md"
+    },
+    {
+      "id": "workbuddy:js:resolution-adaptation",
+      "name": "resolution-adaptation",
+      "description": "屏幕分辨率、宽高比与横竖屏适配。用于调整尺寸模型、画面与 UI 分层、相机取景及设备安全区；不规定控件样式或具体布局写法。",
+      "entrypoint": "skills/resolution-adaptation/SKILL.md"
+    },
+    {
+      "id": "workbuddy:js:visual-qa",
+      "name": "visual-qa",
+      "description": "Craft WorkBuddy 项目专用；验收 2D / Phaser 游戏的真实输入、玩法闭环与截图；在交付预览或验证修复时使用。",
+      "entrypoint": "skills/visual-qa/SKILL.md"
+    }
+  ]
+}

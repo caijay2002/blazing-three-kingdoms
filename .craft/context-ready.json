@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "lock_hash": "2f30ff82aeeb0fd1d190b441a93c994a89ec6866854acc90c530843087958a75",
+  "entry_policy_version": 15,
+  "entry_policy_hash": "b914fa2775ce7b49c6e2307fb0733e4a3d46ab0ed6c7dabba9542591962c6d31",
+  "files": {
+    ".agents/skills/craft-project/SKILL.md": "8a79fa4aed096e8ae4bfc7aba2d5bfe3842f81b64310d5d30bcb0f5cdb7908bc",
+    ".claude/CLAUDE.md": "1d9642473bfde07fcb002ed25ed194e2772353eb80c5469d121574529766dc9d",
+    ".claude/skills/craft-project/SKILL.md": "e85dd8ec8f09514cdc042acaf14431828850cb52f742eaf3b216e0eed94080cb",
+    ".codebuddy/CODEBUDDY.md": "209a7db108a376545e92510d9bdd3924f20191d6e1eb35102c69d21e54b66ee5",
+    ".codebuddy/skills/craft-project/SKILL.md": "2700952b59eeb493b70815a278cfdacf4e41cd49c9d456cb51e6abbe599e984b",
+    ".comate/rules/craft.mdr": "456fe75c22c79c5861b6c590f5098a66cfb4e540ff7f8ecc6e16a70c2f098b73",
+    ".comate/skills/craft-project/SKILL.md": "b968f6031a65b928835d14beeae532577955ee3a08df38c4acd089c79cd4f7f1",
+    ".craft/project-install.json": "743aecab37c2632c7c88a8eb3a7927e91bff6d7f685b4eed83ab29c8ef6e53ee",
+    ".cursor/rules/craft.mdc": "71ed2d167478febe2b8d9641912e3ebb355ea15dd6d87c928926aae8fa1527f1",
+    ".cursor/skills/craft-project/SKILL.md": "9e09cc3057db5522786fdbae0f680af019f9744347bc28c9820017e2b908a3c5",
+    ".dsh/skills/craft-project/SKILL.md": "6ad448190a79385b1422b4e097e79ba05d978200e5617b3d43ec7b5cc219a7af",
+    ".kimi-code/skills/craft-project/SKILL.md": "4dcc62df198e31ddd2cf0f4a5147799ec4c2f965ffa9856cdabd821496cc90c8",
+    ".opencode/skills/craft-project/SKILL.md": "e1af73c2950c945a33fe56461a479d2082b689603c306c2038885b2c72b0d0e2",
+    ".qoder-cn/skills/craft-project/SKILL.md": "150405a799733b36edab0c51e995b6a3aeb0ec7af89901887d039f57feb68316",
+    ".qoder/skills/craft-project-qoder-cn/SKILL.md": "ccbc775dfce0423d813fe69854fc8ff37c83c5a0f9eb8090088b9706a3a3c4bf",
+    ".qoder/skills/craft-project/SKILL.md": "2608144053e25811014bfcd038722deddbdd245c472cf1d1f277757c1401bff0",
+    ".qwen/skills/craft-project/SKILL.md": "e39169cc45144983a135a133ad648828c8520207b1e9ad47b8c8efbf920c648b",
+    ".trae/rules/craft.md": "8502c2b346f149c0e9a0eac05506406275327363ec8e3ed16906d501cbe0193e",
+    ".trae/skills/craft-project/SKILL.md": "6251d5ef1729e9e18e3d249f031cadfa9249527d95c259d4b5c9c46a77e72f21",
+    ".workbuddy/skills/craft-project/SKILL.md": "0401865864613f9c99cb79c5005b856d1aa7d088aae0d791dcd7a999e254c296",
+    ".zcode/skills/craft-project/SKILL.md": "98e2cc16f179c9a132b36f969b8e5d844c8dc3403a3888ec7b27e16b232b9e3f",
+    "AGENTS.md": "f042b279d570ae6fcac2fa2e9b45df85ac04b77e656e3a34adf81c053325ac9e",
+    "QWEN.md": "02b18f5e40ef0f52958671fc47feaafe48542ddd5aa640819931e735688e7506"
+  },
+  "revision": "1c3f48d9f905c3dce88e11d5ca8da0dc2f6ad594287c34e972c1565a2b4d82f7"
+}

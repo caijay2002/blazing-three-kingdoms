@@ -1,0 +1,113 @@
+{
+  "schema": 5,
+  "policy": "follow-installed",
+  "engine": "js",
+  "compatibility": {
+    "runtime_version": "1.1.0",
+    "dependency": "phaser",
+    "dependency_version": "3.90.0",
+    "template_digest": "eaf561fdc806ffb34b8f3f6ab89f8f877a89059c0a9f87265910e077585df34c"
+  },
+  "contexts": {
+    "claude": {
+      "bundle_id": "4a8fbc4d50e92a2152f8ef2bc8c94e7d695077126415aeb2e544310ebbde85ea",
+      "source_revision": "sha256:749ba73c1e36a65cb9ccfa064c9a298f78bab55e50d63fc03c4e3d69aa13902a",
+      "version": "1.0.15",
+      "path": ".claude"
+    },
+    "codebuddy": {
+      "bundle_id": "85e56579da4971c8af2af6e95749d9740091c5a08eb876d34f3d5ac574833f33",
+      "source_revision": "sha256:fdd643cdb5ac9534f7f65f00a5a0be0c5b0fbd17f9d609d37a7eda613ae194e8",
+      "version": "1.4.16",
+      "path": ".codebuddy"
+    },
+    "codex": {
+      "bundle_id": "ffe0e3a7efa77d7cb803d2451126d7faac72ffcd26a87841f3a0a590c6d6dcac",
+      "source_revision": "sha256:3a6a11ffed60e99cb8dd08d2ca07f561ffc12e27567fad75dbc614494969a9a8",
+      "version": "1.4.17",
+      "path": ".agents"
+    },
+    "comate": {
+      "bundle_id": "299e34212f964e252fa507e1538adee6bb098b057017a9009bc24bf17a7f3b15",
+      "source_revision": "sha256:69feb282baacc3b6fa3526b80b80afe176560b8fe9e50b305a206c27185576e6",
+      "version": "1.0.9",
+      "path": ".comate"
+    },
+    "cursor": {
+      "bundle_id": "12795c538c2b422d00928796b9cc70eb8731c3946b2165fe955e3abccf830d0c",
+      "source_revision": "sha256:e8760c544432350bf957083ddef004d5a7414efe7f32c52345db7d2216dc287a",
+      "version": "1.4.16",
+      "path": ".cursor"
+    },
+    "dsh": {
+      "bundle_id": "3ae2aa386ce204a2dc29f8449e21bde60d3f8119aed570b1aa3124b27fdcaa28",
+      "source_revision": "sha256:b374ec391c5bd8ec152f9dc950663f7b0a46a03f2bfa1f5f69be8aa94eaa2ff1",
+      "version": "1.0.15",
+      "path": ".dsh"
+    },
+    "kimi": {
+      "bundle_id": "cc0d308d52f501c699ba879d2cde1bc5401a39c9f7a81632e5cf192008eb5458",
+      "source_revision": "sha256:f2bd010df46d597d51bc95b2fe474d12735dabe221f74cd7d55b37b11985500f",
+      "version": "1.0.15",
+      "path": ".kimi-code"
+    },
+    "opencode": {
+      "bundle_id": "dec968e7f63eec5d6d39c6d8598aa3b1217381bb6355715710a851d50b2f9366",
+      "source_revision": "sha256:26ec6d5d1f4180876bc71615f5da6b1e37406c02cd8ec68b4fe2d7ef76953a4e",
+      "version": "1.0.9",
+      "path": ".opencode"
+    },
+    "qoder": {
+      "bundle_id": "38232a9364724c378f50924bf2df4fc0606a6dc468db46d6491b1dafac7fb2a4",
+      "source_revision": "sha256:84e8d4f66d4d36ee88f290f4b4994302a97c844952050e7e3797dfccadf569bb",
+      "version": "1.0.9",
+      "path": ".qoder"
+    },
+    "qoder-cn": {
+      "bundle_id": "f33ae115149eef824e2b2b0290902085bfd40e8226a57ce0deb9ff581b88c013",
+      "source_revision": "sha256:0cc548ee818038ce6472e4f831dd4fcc6959ec2585f7c003652c5f77e55c3cd0",
+      "version": "1.0.9",
+      "path": ".qoder-cn"
+    },
+    "qwen": {
+      "bundle_id": "d8eba54353d1605b7184162001c6c35fc162e4c41d40d51d396f48d1fd7c675b",
+      "source_revision": "sha256:cbacd6ef36e1c3b956494ef7548f4fb324f70c85dc5771865b2cf09d969af526",
+      "version": "1.0.9",
+      "path": ".qwen"
+    },
+    "trae": {
+      "bundle_id": "70b166b11f06dc304f6d348783085b0b7f6fe7da7c4312021ecd52fbfdb62af8",
+      "source_revision": "sha256:103d1ae3fab7ec37f522f1c2c9dc5ff7bfe59f68e062e8efc749b64de75ae28f",
+      "version": "1.0.9",
+      "path": ".trae"
+    },
+    "workbuddy": {
+      "bundle_id": "c3cb66ce9d0578479fb2b9cf1eb8959212b5923464a80ca8ba8a2b1a825e4e87",
+      "source_revision": "sha256:67aaa3137b07f2c38fc94efdd53f6c2252f55d58ed8daaafc1964e715f98c299",
+      "version": "1.4.19",
+      "path": ".workbuddy"
+    },
+    "zcode": {
+      "bundle_id": "5f173cc2fd506397b221bb0af0f451b12b999f24a0cdec3702ae6c86d12560a5",
+      "source_revision": "sha256:09a0f99e935923224b68c1634e88fe4053a52bb1aa73658628a45835e294f888",
+      "version": "1.0.15",
+      "path": ".zcode"
+    }
+  },
+  "active_hosts": {
+    ".claude": "claude",
+    ".codebuddy": "codebuddy",
+    ".agents": "codex",
+    ".comate": "comate",
+    ".cursor": "cursor",
+    ".dsh": "dsh",
+    ".kimi-code": "kimi",
+    ".opencode": "opencode",
+    ".qoder": "qoder",
+    ".qoder-cn": "qoder-cn",
+    ".qwen": "qwen",
+    ".trae": "trae",
+    ".workbuddy": "workbuddy",
+    ".zcode": "zcode"
+  }
+}
