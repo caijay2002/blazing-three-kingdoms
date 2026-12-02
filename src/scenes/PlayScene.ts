@@ -139,20 +139,19 @@ export class PlayScene extends Phaser.Scene {
     for (const button of this.buttons) button.destroy();
     this.buttons = [];
 
-    const w = 170;
-    const h = 56;
-    // 固定坐标：避开棋盘右缘（80 + 12 × 96 = 1232），保证按钮不遮挡格子
-    const right = 1335;
-    const bottom = 900;
+    const w = 240;
+    const h = 64;
+    // 与右侧信息卡同宽、底部与棋盘下缘对齐
+    const bottom = 892;
 
     this.buttons.push(
-      this.makeButton('结束回合', right, bottom, w, h, () => {
+      this.makeButton('结束回合', 1469, bottom, w, h, () => {
         endPlayerTurn(this.state);
         this.view.render();
       }),
     );
     this.buttons.push(
-      this.makeButton('重新开始', right, bottom - 76, w, h, () => {
+      this.makeButton('重新开始', 1739, bottom, w, h, () => {
         this.restart();
       }),
     );
@@ -166,9 +165,9 @@ export class PlayScene extends Phaser.Scene {
     h: number,
     onClick: () => void,
   ): Phaser.GameObjects.Container {
-    const bg = this.add.rectangle(0, 0, w, h, 0x2a2620, 0.92).setStrokeStyle(2, 0xd6b56a);
+    const bg = this.add.rectangle(0, 0, w, h, 0x30271d, 0.96).setStrokeStyle(2, 0xd6b56a, 0.75);
     const text = this.add
-      .text(0, 0, label, { fontFamily: FONT, fontSize: '22px', color: '#f3ead8' })
+      .text(0, 0, label, { fontFamily: FONT, fontSize: '24px', color: '#f3ead8' })
       .setOrigin(0.5);
     const container = this.add.container(x, y, [bg, text]).setDepth(20);
     container.setSize(w, h);
@@ -195,13 +194,13 @@ export class PlayScene extends Phaser.Scene {
   private showResult(message: string): void {
     this.resultText?.destroy();
     this.resultText = this.add
-      .text(this.scale.width / 2, this.scale.height * 0.12, message, {
+      .text(this.scale.width / 2, this.scale.height / 2, message, {
         fontFamily: FONT,
-        fontSize: '40px',
-        color: '#b5342c',
+        fontSize: '52px',
+        color: '#f3ead8',
         fontStyle: 'bold',
-        backgroundColor: 'rgba(255,255,255,0.9)',
-        padding: { x: 20, y: 12 },
+        backgroundColor: 'rgba(36,29,22,0.94)',
+        padding: { x: 44, y: 26 },
       })
       .setOrigin(0.5)
       .setDepth(30);

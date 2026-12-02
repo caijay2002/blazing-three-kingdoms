@@ -11,10 +11,10 @@
     },
     "control": {
       "type": "color",
-      "default": "#222222",
+      "default": "#1b1712",
       "alpha": false,
-      "origin": "#222222",
-      "value": "#222222"
+      "origin": "#1b1712",
+      "value": "#1b1712"
     }
   }
 ]

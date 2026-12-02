@@ -7,7 +7,7 @@
 
 ## 当前状态
 
-**M1 战斗场景渲染已完成并通过官方检查（gate passed，安全检查无问题）。**
+**M1.5 兵种立绘与界面改造已完成并通过官方检查（gate passed，安全检查无问题）。**
 
 ### 已完成
 
@@ -18,10 +18,37 @@
   - `pathfind.ts` 地形加权移动范围（Dijkstra）
   - `turn.ts` 回合状态机
   - `support.ts` 支援加成 C/B/A/S
-- **战斗状态层**（`src/game/battle/state.ts`）：单位、点击流程（选中/移动/攻击）、回合、快照。
-- **渲染层**（`src/game/battle/view.ts`）：12×8 棋盘、单位圆标与血条、移动范围/选中/可攻击目标高亮、右侧信息面板。
-- **场景**（`src/scenes/PlayScene.ts`）：接入状态与渲染、鼠标点击 + 键盘操作、预览探针 `__GAME_PROBE__`、结束回合/重开按钮。
-- **测试**：29 项单测全部通过（combat 13 + pathfind 4 + state 12）；`npm run typecheck` 无错误；`npm run build` 成功。
+- **战斗状态层**（`src/game/battle/state.ts`）：单位（含 `classId` 兵种字段）、点击流程、回合、快照。
+- **兵种图标**（`src/game/battle/unitArt.ts`）：程序化 SVG 生成 4 兵种 × 2 阵营，见下节。
+- **渲染层**（`src/game/battle/view.ts`）：12×8 棋盘、兵种立绘、深色信息卡、高亮分层。
+- **场景**（`src/scenes/PlayScene.ts`）：鼠标点击 + 键盘操作、预览探针 `__GAME_PROBE__`、结束回合/重开按钮。
+- **测试**：29 项单测全部通过（combat 13 + pathfind 4 + state 12）；`typecheck` 与 `build` 无错。
+
+### 兵种图标设计（unitArt.ts）
+
+一套骨架、四种武器造型、按阵营换色，无外部图片依赖：
+
+| 兵种 | 道具与头饰 | 适用职业（classId） |
+|---|---|---|
+| 剑客 `swordsman` | 束发髻 + 红发带，长剑斜举过肩 | swordsman / swordmaster |
+| 枪兵 `lancer` | 圆盔红缨，长枪竖立护身 | lancer / dragonLancer / rider / lightCavalry |
+| 重兵 `heavy` | 宽檐盔 + 宽肩护甲，巨斧扛肩 | heavy / tigerGuard |
+| 弓手 `archer` | 软帽，左手持弓、背上两支箭 | archer / marksman |
+
+配色：我方蓝袍 `#2f6b9e` + 黑发；黄巾军土黄袍 `#a8792c` + 红头巾 `#8f3125`。
+
+**关键技术点**：SVG 的 `width/height` 取 160（viewBox 仍是 48），保证纹理光栅分辨率足够，
+在 104px 棋格里放大显示时不会糊 —— 最初用 48×48 光栅化再放大 1.8 倍，截图明显像素化。
+
+加载走 `LoadScene.loadUnitIcons()`：用 `new Image()` 载入 data URI，再 `textures.addImage()` 注册；
+单张失败或 4 秒超时都不阻塞进入战斗，渲染层有圆圈兜底。
+
+### 界面布局（1920×1080 逻辑分辨率）
+
+- 棋盘：12×8 × 104px，起点 (56, 124)，垂直居中，深棕 8px 外框 + 金色 2px 内线
+- 右侧信息卡：x=1344, y=124, 520×700，深棕底 + 金边，分四段（回合 / 选中单位 / 战斗记录 / 单位一览）
+- 按钮：240×64，y 中心 892，与棋盘下缘对齐
+- 格内垂直分配：名牌贴格子顶部（≥4 字自动缩到 13px）→ 图标 0.78 → 血条（**满血不绘制**，仅受伤后出现在 `c.y + 0.44t`）
 
 ### 操作方式
 
@@ -34,17 +61,20 @@
 |---|---|
 | `src/game/core/combat.ts` | 武器三角与伤害公式 |
 | `src/game/core/pathfind.ts` | 移动范围计算 |
+| `src/game/battle/unitArt.ts` | 兵种图标 SVG 生成与纹理清单 |
 | `src/game/battle/state.ts` | 战斗状态与点击流程 |
-| `src/game/battle/view.ts` | 棋盘渲染与高亮 |
+| `src/game/battle/view.ts` | 棋盘渲染、高亮、信息卡 |
+| `src/scenes/LoadScene.ts` | 图标纹理预载 |
 | `src/scenes/PlayScene.ts` | 场景组装、输入、探针 |
 
 ## 已知问题 / 待办
 
-- **画布坐标点击未校准**：`craft_game_check` 的点击坐标换算到 Phaser 指针后偏离（实测落点被钳到右下角）。当前验收改用键盘操作（`press`），鼠标点击在真实浏览器中正常，但自动化的坐标点击需要后续定位坐标系差异。
+- **画布坐标点击未校准**：`craft_game_check` 的点击坐标换算到 Phaser 指针后偏离（实测落点被钳到右下角）。当前验收改用键盘操作（`press`），鼠标点击在真实浏览器中正常。
 - 敌方 AI 尚未实现（`endPlayerTurn` 直接跳过敌方行动）。
 - 攻击为一击结算，尚无"预览→确认"两段式交互。
 - 未接入地形差异（全平地）、未接入支援/士气到战斗公式。
-- 素材全部为程序绘制几何图形，尚无像素美术资源。
+- 其余 12 个职业（骑兵/谋士/医者/舞者）暂无专属造型，`iconKindForClass` 回退到剑客。
+- 关羽与张飞同为重兵，地图上只能靠名牌区分。
 
 ## 后续工作（M2）
 
@@ -53,8 +83,9 @@
 3. 攻击确认弹窗（预览→确认）
 4. 支援与士气接入 `previewCombat`
 5. 校准画布坐标点击，恢复坐标型自动化验收
+6. 补齐骑兵/谋士/医者/舞者的专属造型
 
 ## 验收记录
 
-- `craft_game_check`（preview）：gate passed，security passed，截图 4 张
-- 验证数据：选中赵云 moveOptions=65；攻击伤害 11（赵云 16 攻 − 敌防 4 − 枪克剑劣势 1），敌方 HP 20→9；重开后状态归零
+- `craft_game_check`（preview，M1）：gate passed，security passed；选中赵云 moveOptions=65，攻击伤害 11（赵云 16 攻 − 敌防 4 − 枪克剑劣势 1），敌方 HP 20→9
+- `craft_game_check`（preview，M1.5）：gate passed，security passed；四种兵种立绘正确渲染，右键信息卡四段内容完整，满血无血条、受伤后显示

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import assets from '../../configs/assets.json';
+import { UNIT_ICONS } from '../game/battle/unitArt';
 
 type LoadProbe = { state: 'loading' | 'idle'; progress: number };
 
@@ -61,10 +62,13 @@ export class LoadScene extends Phaser.Scene {
     });
   }
 
-  private enqueueAndStart(): void {
+  private async enqueueAndStart(): Promise<void> {
     let queued = 0;
     // 每个非空 slotUrl / sheetUrl 在这里 this.load.image / spritesheet / audio，每入队一项 queued += 1。
     // 地址只取 configs/assets.json；入队规则见 Lifecycle.md / AigcWiring.md。
+
+    // 兵种图标由代码生成，不占外部资源位；先等纹理就绪再进战斗场景。
+    await this.loadUnitIcons();
 
     if (queued <= 0) {
       this.enterPlay();
@@ -77,6 +81,37 @@ export class LoadScene extends Phaser.Scene {
       this.enterPlay();
     });
     this.load.start();
+  }
+
+  /** 把兵种 SVG 转成运行时纹理；任何一张失败都不阻塞进入战斗。 */
+  private loadUnitIcons(): Promise<void> {
+    const pending = UNIT_ICONS.map(
+      (icon) =>
+        new Promise<void>((resolve) => {
+          if (this.textures.exists(icon.key)) {
+            resolve();
+            return;
+          }
+          const image = new Image();
+          let timer = 0;
+          const finish = (): void => {
+            if (timer) window.clearTimeout(timer);
+            resolve();
+          };
+          timer = window.setTimeout(finish, 4000);
+          image.onload = (): void => {
+            try {
+              if (!this.textures.exists(icon.key)) this.textures.addImage(icon.key, image);
+            } catch {
+              // 纹理注册失败时由渲染层回退到色块
+            }
+            finish();
+          };
+          image.onerror = finish;
+          image.src = icon.uri;
+        }),
+    );
+    return Promise.all(pending).then(() => undefined);
   }
 
   private enterPlay(): void {

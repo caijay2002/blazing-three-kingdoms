@@ -11,6 +11,8 @@ export interface UnitState {
   id: string;
   name: string;
   side: Side;
+  /** 职业 id，决定兵种图标的造型 */
+  classId: string;
   hp: number;
   maxHp: number;
   stats: UnitStats;
@@ -52,6 +54,7 @@ export const FLAT_COST: TerrainCost = (p) => {
 interface EnemySpawn {
   id: string;
   name: string;
+  classId: string;
   pos: Vec2;
   stats: UnitStats;
   weaponId: string;
@@ -60,15 +63,15 @@ interface EnemySpawn {
 
 const ENEMY_SPAWNS: readonly EnemySpawn[] = [
   {
-    id: 'yellow-turban-1', name: '黄巾力士', pos: { x: 6, y: 2 }, weaponId: 'ironAxe', move: 4,
+    id: 'yellow-turban-1', name: '黄巾力士', classId: 'heavy', pos: { x: 6, y: 2 }, weaponId: 'ironAxe', move: 4,
     stats: { maxHp: 20, str: 7, mag: 0, skill: 5, speed: 5, luck: 2, def: 4, res: 1 },
   },
   {
-    id: 'yellow-turban-2', name: '黄巾力士', pos: { x: 9, y: 3 }, weaponId: 'ironAxe', move: 4,
+    id: 'yellow-turban-2', name: '黄巾力士', classId: 'heavy', pos: { x: 9, y: 3 }, weaponId: 'ironAxe', move: 4,
     stats: { maxHp: 20, str: 7, mag: 0, skill: 5, speed: 5, luck: 2, def: 4, res: 1 },
   },
   {
-    id: 'yellow-turban-3', name: '黄巾弓手', pos: { x: 10, y: 5 }, weaponId: 'shortBow', move: 4,
+    id: 'yellow-turban-3', name: '黄巾弓手', classId: 'archer', pos: { x: 10, y: 5 }, weaponId: 'shortBow', move: 4,
     stats: { maxHp: 16, str: 6, mag: 0, skill: 7, speed: 6, luck: 3, def: 3, res: 1 },
   },
 ];
@@ -89,6 +92,7 @@ export function createBattle(): BattleState {
       id: def.id,
       name: def.name,
       side: 'player',
+      classId: def.classId,
       hp: def.stats.maxHp,
       maxHp: def.stats.maxHp,
       stats: { ...def.stats },
@@ -104,6 +108,7 @@ export function createBattle(): BattleState {
     id: spawn.id,
     name: spawn.name,
     side: 'enemy',
+    classId: spawn.classId,
     hp: spawn.stats.maxHp,
     maxHp: spawn.stats.maxHp,
     stats: { ...spawn.stats },
