@@ -228,7 +228,7 @@ export class BattleView {
       if (this.scene.textures.exists(key)) {
         const icon = this.scene.add
           .image(c.x, c.y + t * 0.05, key)
-          .setDisplaySize(t * 0.78, t * 0.78)
+          .setDisplaySize(t * 0.86, t * 0.86)
           .setAlpha(dim);
         this.unitLayer.add(icon);
       } else {

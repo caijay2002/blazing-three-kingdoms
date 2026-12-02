@@ -8,11 +8,11 @@
 ## 当前状态
 
 **M1.5 兵种立绘与界面改造已完成并通过官方检查（gate passed，安全检查无问题）。**
+**M1.6 立绘按《烈火之剑》战斗动画风格重做（v5），已通过检查。**
 
 ### 已完成
 
-- **M0 骨架**：工程创建、目录结构、git 仓库、GitHub 私有仓库。
-- **战斗核心逻辑**（`src/game/core/`，不依赖 Phaser，可单测）：
+- **M0 骨架**：工程创建、目录结构、git 仓库、GitHub 私有仓库。- **战斗核心逻辑**（`src/game/core/`，不依赖 Phaser，可单测）：
   - `combat.ts` 武器三角（剑→斧→枪→剑闭环；谋略三角 火计→王道→妖术；弓独立）+ 伤害/命中/必杀公式
   - `grid.ts` 网格坐标与射程判定
   - `pathfind.ts` 地形加权移动范围（Dijkstra）
@@ -26,19 +26,26 @@
 
 ### 兵种图标设计（unitArt.ts）
 
+造型参考 GBA《火焰之纹章：烈火之剑》战斗动画的比例语言：约 3 头身、半侧身（左腿在前、肩线略斜）、
+背后披风撑开剪影、武器夸张放大并压在躯干之上、粗深描边（先画宽黑线再叠细色芯）。
+
 一套骨架、四种武器造型、按阵营换色，无外部图片依赖：
 
 | 兵种 | 道具与头饰 | 适用职业（classId） |
 |---|---|---|
-| 剑客 `swordsman` | 束发髻 + 红发带，长剑斜举过肩 | swordsman / swordmaster |
-| 枪兵 `lancer` | 圆盔红缨，长枪竖立护身 | lancer / dragonLancer / rider / lightCavalry |
-| 重兵 `heavy` | 宽檐盔 + 宽肩护甲，巨斧扛肩 | heavy / tigerGuard |
-| 弓手 `archer` | 软帽，左手持弓、背上两支箭 | archer / marksman |
+| 剑客 `swordsman` | 束发髻 + 朱红发带，带尖长剑自腰侧斜指左下 | swordsman / swordmaster |
+| 枪兵 `lancer` | 圆盔红缨，长枪自左下斜贯右上（压在躯干之上） | lancer / dragonLancer / rider / lightCavalry |
+| 重兵 `heavy` | 宽檐盔 + 双肩甲，巨斧扛于右肩外侧 | heavy / tigerGuard |
+| 弓手 `archer` | 软帽，左手持大弓、背上两支红羽箭 | archer / marksman |
 
-配色：我方蓝袍 `#2f6b9e` + 黑发；黄巾军土黄袍 `#a8792c` + 红头巾 `#8f3125`。
+配色：我方蓝甲 `#2f6fae` + **朱红披风 `#a8342a`** + 黑发；黄巾军土黄袍 `#b8842c` + 暗红头巾 `#8f3125` + 深褐斗篷 `#4e3a24`。
+披风必须与甲胄形成对比色 —— 最初两者同为蓝色，远看糊成一团。
 
-**关键技术点**：SVG 的 `width/height` 取 160（viewBox 仍是 48），保证纹理光栅分辨率足够，
-在 104px 棋格里放大显示时不会糊 —— 最初用 48×48 光栅化再放大 1.8 倍，截图明显像素化。
+**三个关键技术点**：
+
+1. **光栅尺寸**：`<svg width="160" height="160" viewBox="0 0 48 48">`。按 48×48 光栅化再 `setDisplaySize` 放大 1.8 倍会明显像素化。
+2. **绘制层级**：横跨身体的武器必须画在躯干**之后**。长枪最初放在身后，被身体吃掉大半，几乎看不见。
+3. **Phaser 3.90 的 `textures.addBase64(key, data)` 没有回调参数**，改用 `new Image()` + `onload` → `textures.addImage(key, image)`。
 
 加载走 `LoadScene.loadUnitIcons()`：用 `new Image()` 载入 data URI，再 `textures.addImage()` 注册；
 单张失败或 4 秒超时都不阻塞进入战斗，渲染层有圆圈兜底。
@@ -89,3 +96,4 @@
 
 - `craft_game_check`（preview，M1）：gate passed，security passed；选中赵云 moveOptions=65，攻击伤害 11（赵云 16 攻 − 敌防 4 − 枪克剑劣势 1），敌方 HP 20→9
 - `craft_game_check`（preview，M1.5）：gate passed，security passed；四种兵种立绘正确渲染，右键信息卡四段内容完整，满血无血条、受伤后显示
+- `craft_game_check`（preview，M1.6）：gate passed，security passed；四兵种按烈火之剑比例重做，枪兵长枪不再被躯干遮挡，我方朱红披风与蓝甲形成对比

@@ -1,176 +1,200 @@
 /**
- * 兵种图标：程序化 SVG，48×48 的 Q 版正面立绘。
- * 四个兵种共用同一套骨架（头/躯干/腿的比例一致），靠武器与头饰拉开识别度；
- * 阵营只换配色，造型不变。纯字符串拼接，无外部图片依赖。
+ * 兵种图标：程序化 SVG，48×48 逻辑坐标、160×160 光栅。
+ *
+ * 造型参考 GBA《烈火之剑》战斗动画的比例语言：
+ * - 约 3 头身，躯干收紧、腿拉长
+ * - 半侧身，一条腿在前，肩线略斜 —— 避免「证件照」式的绝对对称
+ * - 背后大片披风撑开轮廓
+ * - 武器夸张放大、压在身体之上，占画面三分之一
+ * - 粗深描边（先画宽黑线、再叠细色芯），少色阶、高饱和
+ *
+ * 四个兵种共用同一副骨架，差异全部落在武器、头饰、体型宽度与披风形状上。
+ * 阵营只换调色板，造型代码一份。
  */
 
 export type UnitClassKind = 'swordsman' | 'lancer' | 'heavy' | 'archer';
 export type IconSide = 'player' | 'enemy';
 
 interface Palette {
-  /** 袍服主色 */
+  /** 袍服 / 甲胄主色 */
   main: string;
-  /** 袍服亮部 / 甲片 */
+  /** 亮部、肩甲 */
   light: string;
-  /** 袍服暗部 / 裤腿 */
+  /** 暗部、裤腿 */
   dark: string;
   /** 头发或头巾 */
   hair: string;
+  /** 披风 */
+  cape: string;
 }
 
 const OUTLINE = '#241c14';
-const SKIN = '#f0c9a4';
+const SKIN = '#f2cda6';
 const SKIN_DARK = '#c99b76';
 const STEEL = '#f0f6fb';
+const STEEL_SHADE = '#a8bac8';
 const WOOD = '#8a5a30';
-const WOOD_DARK = '#7a4a22';
-const GOLD = '#c8952f';
+const WOOD_DARK = '#6b4220';
+const GOLD = '#d8a83c';
 const CLOTH_RED = '#b8342a';
-const ARROW_SHAFT = '#c9b48a';
+const ARROW_SHAFT = '#cdb98f';
 const BOWSTRING = '#e8dfc8';
 
 const PALETTES: Readonly<Record<IconSide, Palette>> = {
-  player: { main: '#2f6b9e', light: '#5089bd', dark: '#1b4160', hair: '#241c14' },
-  enemy: { main: '#a8792c', light: '#cfa24a', dark: '#6b4a16', hair: '#8f3125' },
+  player: { main: '#2f6fae', light: '#59a0d8', dark: '#1a3f63', hair: '#241c14', cape: '#a8342a' },
+  enemy: { main: '#b8842a', light: '#dcae52', dark: '#6f4a14', hair: '#8f3125', cape: '#4e3a24' },
 };
 
-const SHADOW = '<ellipse cx="22" cy="44.6" rx="10.5" ry="2.4" fill="#1a1410" opacity="0.16"/>';
+const SHADOW = '<ellipse cx="20" cy="45" rx="10.5" ry="2.1" fill="#1a1410" opacity="0.22"/>';
 
-/** 两条腿的胶囊描边：先粗黑边再细色芯。 */
-function legs(p: Palette, width = 4.2, spread = 0): string {
-  const outline = width + 2.8;
-  const list: string[] = [];
-  for (const [x, dir] of [
-    [18 - spread, -1],
-    [26 + spread, 1],
-  ] as const) {
-    list.push(
-      `<line x1="${x}" y1="32" x2="${x + dir}" y2="42.6" stroke="${OUTLINE}" stroke-width="${outline}" stroke-linecap="round"/>`,
-      `<line x1="${x}" y1="32" x2="${x + dir}" y2="42.6" stroke="${p.dark}" stroke-width="${width}" stroke-linecap="round"/>`,
-    );
-  }
-  return list.join('');
+/** 两腿：左腿在前、右腿稍后，形成侧身感。 */
+function legs(p: Palette, width = 3.6): string {
+  const outline = width + 2.4;
+  return [
+    `<line x1="17.2" y1="28.6" x2="15" y2="44.6" stroke="${OUTLINE}" stroke-width="${outline}" stroke-linecap="round"/>`,
+    `<line x1="17.2" y1="28.6" x2="15" y2="44.6" stroke="${p.dark}" stroke-width="${width}" stroke-linecap="round"/>`,
+    `<line x1="22.8" y1="28.6" x2="24.8" y2="44.6" stroke="${OUTLINE}" stroke-width="${outline}" stroke-linecap="round"/>`,
+    `<line x1="22.8" y1="28.6" x2="24.8" y2="44.6" stroke="${p.dark}" stroke-width="${width}" stroke-linecap="round"/>`,
+  ].join('');
 }
 
-/** 躯干梯形 + 中缝 + 腰带。 */
-function torso(p: Palette, top = 7, bottom = 9): string {
+/** 躯干：肩宽明显大于腰，配合腰带形成收腰。 */
+function torso(p: Palette, shoulder = 6.6, waist = 5.4): string {
   return [
-    `<path d="M${22 - top} 21.5 L${22 + top} 21.5 L${22 + bottom} 33 L${22 - bottom} 33 Z" fill="${p.main}" stroke="${OUTLINE}" stroke-width="2.2" stroke-linejoin="round"/>`,
-    `<line x1="22" y1="21.5" x2="22" y2="33" stroke="${p.dark}" stroke-width="1.5"/>`,
-    `<rect x="${22 - bottom}" y="28.6" width="${bottom * 2}" height="3.4" rx="1" fill="${p.dark}" stroke="${OUTLINE}" stroke-width="1.3"/>`,
+    `<path d="M${20 - shoulder} 19.4 L${20 + shoulder} 19.4 L${20 + waist} 28.8 L${20 - waist} 28.8 Z" fill="${p.main}" stroke="${OUTLINE}" stroke-width="2.2" stroke-linejoin="round"/>`,
+    `<path d="M${20 - shoulder + 1.3} 20.3 L${20 + shoulder - 1.3} 20.3" stroke="${p.light}" stroke-width="1.5"/>`,
+    `<rect x="${20 - waist - 0.2}" y="25.2" width="${waist * 2 + 0.4}" height="3.1" rx="0.8" fill="${p.dark}" stroke="${OUTLINE}" stroke-width="1.2"/>`,
+  ].join('');
+}
+
+/** 披风：从右肩垂到小腿，露出双脚；靠对比色撑起剪影。 */
+function cape(p: Palette): string {
+  return [
+    `<path d="M24.6 18.2 L34.2 26 L32.8 38 L23 39.2 L21.9 27.6 Z" fill="${p.cape}" stroke="${OUTLINE}" stroke-width="1.8" stroke-linejoin="round"/>`,
+    `<path d="M27 20.8 L32 26.8 L31.2 35.4" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.22"/>`,
   ].join('');
 }
 
 /** 手臂胶囊。 */
-function arm(p: Palette, x1: number, y1: number, x2: number, y2: number, width = 3.6): string {
+function arm(p: Palette, x1: number, y1: number, x2: number, y2: number, width = 3): string {
   return [
-    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${OUTLINE}" stroke-width="${width + 2.8}" stroke-linecap="round"/>`,
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${OUTLINE}" stroke-width="${width + 2.4}" stroke-linecap="round"/>`,
     `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${p.main}" stroke-width="${width}" stroke-linecap="round"/>`,
   ].join('');
 }
 
-function head(): string {
+function head(cx = 20, cy = 11.9, r = 6.0): string {
   return [
-    `<rect x="19.4" y="18.6" width="5.2" height="4.2" fill="${SKIN_DARK}"/>`,
-    `<circle cx="22" cy="14" r="8" fill="${SKIN}" stroke="${OUTLINE}" stroke-width="2.2"/>`,
+    `<rect x="${cx - 2.1}" y="${cy + 4.7}" width="4.2" height="3.2" fill="${SKIN_DARK}"/>`,
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${SKIN}" stroke="${OUTLINE}" stroke-width="2"/>`,
   ].join('');
 }
 
-function eyes(y = 15.4): string {
+function eyes(y = 13, cx = 20): string {
   return [
-    `<line x1="18.4" y1="${y}" x2="19.9" y2="${y}" stroke="${OUTLINE}" stroke-width="1.9" stroke-linecap="round"/>`,
-    `<line x1="24.1" y1="${y}" x2="25.6" y2="${y}" stroke="${OUTLINE}" stroke-width="1.9" stroke-linecap="round"/>`,
+    `<line x1="${cx - 3.2}" y1="${y}" x2="${cx - 1.9}" y2="${y}" stroke="${OUTLINE}" stroke-width="1.7" stroke-linecap="round"/>`,
+    `<line x1="${cx + 0.7}" y1="${y}" x2="${cx + 2}" y2="${y}" stroke="${OUTLINE}" stroke-width="1.7" stroke-linecap="round"/>`,
   ].join('');
 }
 
-/** 剑客：束发髻 + 红发带，长剑斜举过肩。 */
+/** 剑客：束发髻 + 朱红发带，长剑带尖、斜指左下。 */
 function swordsman(p: Palette): string {
   return [
     SHADOW,
-    `<line x1="27" y1="30" x2="42.5" y2="6" stroke="${OUTLINE}" stroke-width="7" stroke-linecap="round"/>`,
-    `<line x1="27" y1="30" x2="42.5" y2="6" stroke="${STEEL}" stroke-width="3.8" stroke-linecap="round"/>`,
-    `<line x1="25" y1="28" x2="31" y2="32" stroke="${OUTLINE}" stroke-width="4.6" stroke-linecap="round"/>`,
-    `<line x1="25" y1="28" x2="31" y2="32" stroke="${GOLD}" stroke-width="2.1" stroke-linecap="round"/>`,
-    `<line x1="27.4" y1="30.4" x2="24.8" y2="35" stroke="${OUTLINE}" stroke-width="4" stroke-linecap="round"/>`,
-    `<line x1="27.4" y1="30.4" x2="24.8" y2="35" stroke="${WOOD_DARK}" stroke-width="1.9" stroke-linecap="round"/>`,
+    cape(p),
     legs(p),
-    arm(p, 15.5, 24, 12.6, 32.5),
+    arm(p, 13.2, 21.2, 13.6, 26.4),
     torso(p),
-    arm(p, 27.6, 23.5, 28.6, 30),
+    `<ellipse cx="13.2" cy="20" rx="2.6" ry="2.2" fill="${p.light}" stroke="${OUTLINE}" stroke-width="1.5"/>`,
+    `<ellipse cx="26.8" cy="20" rx="2.6" ry="2.2" fill="${p.light}" stroke="${OUTLINE}" stroke-width="1.5"/>`,
+    // 剑：黑色底三角 + 钢色剑身三角，带出剑尖
+    `<polygon points="12.6,23.2 16.8,26.4 2.8,42.4" fill="${OUTLINE}" stroke="${OUTLINE}" stroke-width="1.6" stroke-linejoin="round"/>`,
+    `<polygon points="13.3,24 15.8,25.7 4,41" fill="${STEEL}" stroke="none"/>`,
+    `<line x1="11.2" y1="23.2" x2="16.8" y2="27" stroke="${OUTLINE}" stroke-width="4" stroke-linecap="round"/>`,
+    `<line x1="11.2" y1="23.2" x2="16.8" y2="27" stroke="${GOLD}" stroke-width="2" stroke-linecap="round"/>`,
+    `<line x1="14.6" y1="24.6" x2="17.2" y2="21" stroke="${OUTLINE}" stroke-width="3.2" stroke-linecap="round"/>`,
+    `<line x1="14.6" y1="24.6" x2="17.2" y2="21" stroke="${WOOD_DARK}" stroke-width="1.4" stroke-linecap="round"/>`,
+    arm(p, 26.2, 21, 25, 27),
     head(),
-    `<path d="M14.1 13.9 A8 8 0 0 1 29.9 13.9 Q22 8 14.1 13.9 Z" fill="${p.hair}"/>`,
-    `<circle cx="22" cy="6.4" r="2.7" fill="${p.hair}"/>`,
-    `<line x1="14.7" y1="12.6" x2="29.3" y2="12.6" stroke="${CLOTH_RED}" stroke-width="2.2" stroke-linecap="round"/>`,
+    `<path d="M13.7 11 A6.4 6.4 0 0 1 26.3 11 Q20 5.7 13.7 11 Z" fill="${p.hair}"/>`,
+    `<circle cx="20" cy="4.6" r="2.2" fill="${p.hair}"/>`,
+    `<line x1="14" y1="9.9" x2="26" y2="9.9" stroke="${CLOTH_RED}" stroke-width="1.9" stroke-linecap="round"/>`,
     eyes(),
   ].join('');
 }
 
-/** 枪兵：圆盔红缨，长枪竖立护身。 */
+/** 枪兵：圆盔红缨，长枪压在身前、自左下斜贯右上。 */
 function lancer(p: Palette): string {
   return [
     SHADOW,
-    `<line x1="35" y1="44" x2="35" y2="9" stroke="${OUTLINE}" stroke-width="5.6" stroke-linecap="round"/>`,
-    `<line x1="35" y1="44" x2="35" y2="9" stroke="${WOOD}" stroke-width="3.2" stroke-linecap="round"/>`,
-    `<path d="M35 1 L40.2 10.8 L35 8.4 L29.8 10.8 Z" fill="${STEEL}" stroke="${OUTLINE}" stroke-width="1.9" stroke-linejoin="round"/>`,
-    `<path d="M35 9.6 Q31.4 12.6 30.4 16" fill="none" stroke="${CLOTH_RED}" stroke-width="2.6" stroke-linecap="round"/>`,
+    cape(p),
     legs(p),
-    arm(p, 15.5, 24, 12.4, 32),
+    arm(p, 13.2, 21.2, 12, 26),
     torso(p),
-    arm(p, 27.8, 23.6, 33.8, 27),
+    `<ellipse cx="13.2" cy="20" rx="2.6" ry="2.2" fill="${p.light}" stroke="${OUTLINE}" stroke-width="1.5"/>`,
+    `<ellipse cx="26.8" cy="20" rx="2.6" ry="2.2" fill="${p.light}" stroke="${OUTLINE}" stroke-width="1.5"/>`,
+    // 长枪：压在躯干之上，保证整根可见
+    `<line x1="6.6" y1="45.4" x2="28.4" y2="9.4" stroke="${OUTLINE}" stroke-width="4.6" stroke-linecap="round"/>`,
+    `<line x1="6.6" y1="45.4" x2="28.4" y2="9.4" stroke="${WOOD}" stroke-width="2.3" stroke-linecap="round"/>`,
+    `<polygon points="32.4,3.2 30.6,9.9 27.4,8.2" fill="${STEEL}" stroke="${OUTLINE}" stroke-width="1.5" stroke-linejoin="round"/>`,
+    `<path d="M28 10.4 Q24.6 13.2 23.4 16.6" fill="none" stroke="${CLOTH_RED}" stroke-width="2.3" stroke-linecap="round"/>`,
+    arm(p, 26.2, 21, 28.6, 25.6),
     head(),
-    `<path d="M13.9 14.2 A8.2 8.2 0 0 1 30.1 14.2 L30.1 11.2 Q22 5.6 13.9 11.2 Z" fill="${p.main}" stroke="${OUTLINE}" stroke-width="2.1" stroke-linejoin="round"/>`,
-    `<path d="M22 6.2 Q22 2.4 25.6 1.4" fill="none" stroke="${CLOTH_RED}" stroke-width="3" stroke-linecap="round"/>`,
-    eyes(),
+    `<path d="M13.5 12.2 A6.5 6.5 0 0 1 26.5 12.2 L26.5 9.6 Q20 5 13.5 9.6 Z" fill="${p.main}" stroke="${OUTLINE}" stroke-width="2" stroke-linejoin="round"/>`,
+    `<path d="M20 5.2 Q20 2 23 1.6" fill="none" stroke="${CLOTH_RED}" stroke-width="2.5" stroke-linecap="round"/>`,
+    eyes(13.6),
   ].join('');
 }
 
-/** 重兵：宽肩护甲 + 宽檐盔，巨斧扛于肩上。 */
+/** 重兵：宽檐盔 + 双肩甲，巨斧扛于右肩外侧，体型最宽。 */
 function heavy(p: Palette): string {
   return [
-    `<ellipse cx="22" cy="44.6" rx="11.5" ry="2.4" fill="#1a1410" opacity="0.16"/>`,
-    `<line x1="26" y1="38" x2="37.5" y2="9" stroke="${OUTLINE}" stroke-width="5.8" stroke-linecap="round"/>`,
-    `<line x1="26" y1="38" x2="37.5" y2="9" stroke="${WOOD_DARK}" stroke-width="3" stroke-linecap="round"/>`,
-    `<path d="M38 6 C45.5 9 46.6 16 43.6 22 C39 19.6 36.6 13.2 37 8.6 Z" fill="${STEEL}" stroke="${OUTLINE}" stroke-width="2" stroke-linejoin="round"/>`,
-    `<path d="M38.6 10.4 C42 12.4 42.6 16.6 41.4 19.6" fill="none" stroke="#a8b6c2" stroke-width="1.2" stroke-linecap="round"/>`,
-    legs(p, 4.8, 0.8),
-    arm(p, 14.5, 24.5, 11.8, 33, 4),
-    `<path d="M12.5 21 L31.5 21 L33 33.5 L11 33.5 Z" fill="${p.main}" stroke="${OUTLINE}" stroke-width="2.3" stroke-linejoin="round"/>`,
-    `<path d="M15.2 22.4 L28.8 22.4 L28.2 27.6 L15.8 27.6 Z" fill="${p.light}" stroke="${OUTLINE}" stroke-width="1.3"/>`,
-    `<rect x="11" y="28.8" width="22" height="3.8" rx="1" fill="${p.dark}" stroke="${OUTLINE}" stroke-width="1.3"/>`,
-    `<ellipse cx="14.2" cy="22" rx="3.9" ry="3.1" fill="${p.light}" stroke="${OUTLINE}" stroke-width="1.8"/>`,
-    `<ellipse cx="29.8" cy="22" rx="3.9" ry="3.1" fill="${p.light}" stroke="${OUTLINE}" stroke-width="1.8"/>`,
-    arm(p, 28.5, 24.5, 31, 30, 4),
-    head(),
-    `<path d="M13.4 13.6 A8.4 8.4 0 0 1 30.6 13.6 L32 16 L12 16 Z" fill="${p.main}" stroke="${OUTLINE}" stroke-width="2.1" stroke-linejoin="round"/>`,
-    `<line x1="13.1" y1="16" x2="13.7" y2="20.2" stroke="${p.dark}" stroke-width="2.4" stroke-linecap="round"/>`,
-    `<line x1="30.9" y1="16" x2="30.3" y2="20.2" stroke="${p.dark}" stroke-width="2.4" stroke-linecap="round"/>`,
-    eyes(17.6),
+    '<ellipse cx="20" cy="45" rx="11.8" ry="2.1" fill="#1a1410" opacity="0.22"/>',
+    `<path d="M25 18 L35.4 25.6 L34.4 37.8 L24.2 39 L22.8 27.4 Z" fill="${p.cape}" stroke="${OUTLINE}" stroke-width="1.8" stroke-linejoin="round"/>`,
+    // 巨斧：柄在身体右侧外，斧刃朝右上张开
+    `<line x1="28.4" y1="45" x2="35" y2="12" stroke="${OUTLINE}" stroke-width="5" stroke-linecap="round"/>`,
+    `<line x1="28.4" y1="45" x2="35" y2="12" stroke="${WOOD_DARK}" stroke-width="2.6" stroke-linecap="round"/>`,
+    `<path d="M35 11 C42 12 45.2 18.8 41.6 25 C37 21.6 34.6 15.4 33.6 12.2 Z" fill="${STEEL}" stroke="${OUTLINE}" stroke-width="2" stroke-linejoin="round"/>`,
+    `<path d="M36.2 14 C40 16 42 19.4 41.2 22.6" fill="none" stroke="${STEEL_SHADE}" stroke-width="1.2" stroke-linecap="round"/>`,
+    legs(p, 4.2),
+    arm(p, 12.6, 21.4, 10.6, 27.4, 3.4),
+    `<path d="M12 19 L28 19 L26.2 28.8 L13.8 28.8 Z" fill="${p.main}" stroke="${OUTLINE}" stroke-width="2.3" stroke-linejoin="round"/>`,
+    `<path d="M13.9 20.4 L26.1 20.4 L25.5 25 L14.5 25 Z" fill="${p.light}" stroke="${OUTLINE}" stroke-width="1.2"/>`,
+    `<rect x="13.6" y="25.2" width="12.8" height="3.3" rx="0.8" fill="${p.dark}" stroke="${OUTLINE}" stroke-width="1.2"/>`,
+    `<ellipse cx="12.4" cy="20.2" rx="3.5" ry="2.9" fill="${p.light}" stroke="${OUTLINE}" stroke-width="1.7"/>`,
+    `<ellipse cx="27.6" cy="20.2" rx="3.5" ry="2.9" fill="${p.light}" stroke="${OUTLINE}" stroke-width="1.7"/>`,
+    arm(p, 27.2, 21.8, 29.4, 26.4, 3.4),
+    head(20, 12, 6.3),
+    `<path d="M13.2 11.6 A6.8 6.8 0 0 1 26.8 11.6 L28.2 13.8 L11.8 13.8 Z" fill="${p.main}" stroke="${OUTLINE}" stroke-width="2" stroke-linejoin="round"/>`,
+    `<line x1="12.6" y1="13.8" x2="13.1" y2="17.4" stroke="${p.dark}" stroke-width="2.1" stroke-linecap="round"/>`,
+    `<line x1="27.4" y1="13.8" x2="26.9" y2="17.4" stroke="${p.dark}" stroke-width="2.1" stroke-linecap="round"/>`,
+    eyes(15),
   ].join('');
 }
 
-/** 弓手：软帽，左手持弓，背上露出两支箭。 */
+/** 弓手：软帽，左手持大弓，背后露出两支箭。 */
 function archer(p: Palette): string {
   return [
     SHADOW,
-    `<path d="M13.4 5 Q4.2 24 13.4 43" fill="none" stroke="${OUTLINE}" stroke-width="5" stroke-linecap="round"/>`,
-    `<path d="M13.4 5 Q4.2 24 13.4 43" fill="none" stroke="${WOOD}" stroke-width="2.5" stroke-linecap="round"/>`,
-    `<line x1="13.4" y1="5.6" x2="13.4" y2="42.4" stroke="${BOWSTRING}" stroke-width="1.2"/>`,
-    `<line x1="27.5" y1="21" x2="32.6" y2="9.4" stroke="${OUTLINE}" stroke-width="2.8" stroke-linecap="round"/>`,
-    `<line x1="27.5" y1="21" x2="32.6" y2="9.4" stroke="${ARROW_SHAFT}" stroke-width="1.4" stroke-linecap="round"/>`,
-    `<path d="M32.6 9.4 L35.4 6.4 L34.2 10.6 Z" fill="${CLOTH_RED}" stroke="${OUTLINE}" stroke-width="0.9"/>`,
-    `<line x1="29.4" y1="20.2" x2="34" y2="10.4" stroke="${OUTLINE}" stroke-width="2.6" stroke-linecap="round"/>`,
-    `<line x1="29.4" y1="20.2" x2="34" y2="10.4" stroke="${ARROW_SHAFT}" stroke-width="1.3" stroke-linecap="round"/>`,
-    `<path d="M34 10.4 L36.9 7.6 L35.5 11.6 Z" fill="${CLOTH_RED}" stroke="${OUTLINE}" stroke-width="0.9"/>`,
-    legs(p, 3.8),
-    arm(p, 15.5, 24, 13.2, 29, 3.4),
-    `<path d="M15 21.5 L29 21.5 L31 33 L13 33 Z" fill="${p.main}" stroke="${OUTLINE}" stroke-width="2.2" stroke-linejoin="round"/>`,
-    `<path d="M17.2 23.8 L26.8 23.8" stroke="${p.light}" stroke-width="1.7"/>`,
-    `<path d="M16.5 26.6 L27.5 26.6" stroke="${p.light}" stroke-width="1.7"/>`,
-    `<rect x="13" y="28.6" width="18" height="3.4" rx="1" fill="${p.dark}" stroke="${OUTLINE}" stroke-width="1.3"/>`,
-    arm(p, 28, 24, 30.5, 30.5, 3.4),
+    cape(p),
+    `<path d="M12.8 3.2 Q1.4 24 12.8 44.8" fill="none" stroke="${OUTLINE}" stroke-width="4.8" stroke-linecap="round"/>`,
+    `<path d="M12.8 3.2 Q1.4 24 12.8 44.8" fill="none" stroke="${WOOD}" stroke-width="2.5" stroke-linecap="round"/>`,
+    `<line x1="12.8" y1="3.8" x2="12.8" y2="44.2" stroke="${BOWSTRING}" stroke-width="1.1"/>`,
+    `<line x1="26.6" y1="20.4" x2="32" y2="7.8" stroke="${OUTLINE}" stroke-width="2.5" stroke-linecap="round"/>`,
+    `<line x1="26.6" y1="20.4" x2="32" y2="7.8" stroke="${ARROW_SHAFT}" stroke-width="1.2" stroke-linecap="round"/>`,
+    `<path d="M32 7.8 L34.8 5 L33.6 9.4 Z" fill="${CLOTH_RED}" stroke="${OUTLINE}" stroke-width="0.9"/>`,
+    `<line x1="28.6" y1="19.6" x2="33.6" y2="9" stroke="${OUTLINE}" stroke-width="2.3" stroke-linecap="round"/>`,
+    `<line x1="28.6" y1="19.6" x2="33.6" y2="9" stroke="${ARROW_SHAFT}" stroke-width="1.2" stroke-linecap="round"/>`,
+    `<path d="M33.6 9 L36.4 6.2 L35.1 10.4 Z" fill="${CLOTH_RED}" stroke="${OUTLINE}" stroke-width="0.9"/>`,
+    legs(p, 3.3),
+    arm(p, 13.2, 21.4, 12, 26.6, 2.8),
+    torso(p, 6.4, 5.8),
+    `<path d="M14.8 21.4 L25.2 21.4" stroke="${p.light}" stroke-width="1.4"/>`,
+    `<path d="M14.4 23.8 L25.6 23.8" stroke="${p.light}" stroke-width="1.4"/>`,
+    arm(p, 26, 21.4, 27.2, 26.6, 2.8),
     head(),
-    `<path d="M14 13.6 A8 8 0 0 1 30 13.6 Q22 7.4 14 13.6 Z" fill="${p.hair}"/>`,
-    `<line x1="14.4" y1="12.8" x2="29.6" y2="12.8" stroke="${p.dark}" stroke-width="2.2" stroke-linecap="round"/>`,
+    `<path d="M13.7 10.9 A6.3 6.3 0 0 1 26.3 10.9 Q20 5.7 13.7 10.9 Z" fill="${p.hair}"/>`,
+    `<line x1="14.1" y1="10.1" x2="25.9" y2="10.1" stroke="${p.dark}" stroke-width="1.9" stroke-linecap="round"/>`,
     eyes(),
   ].join('');
 }
