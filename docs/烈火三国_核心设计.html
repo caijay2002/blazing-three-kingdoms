@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>烈火三国——核心设计</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --paper:#ffffff; --ink:#1e2227; --ink-2:#4a5158; --ink-3:#7c848c;
+    --line:#e3ddd2; --red:#b5342c; --red-soft:#f7e9e7;
+    --gold:#8a6d3b; --gold-soft:#f5efe2; --blue:#2f5d8a; --blue-soft:#eaf1f7;
+    --green:#3d6b4a; --green-soft:#eaf3ed;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);line-height:1.75;font-size:15px;
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  }
+  .wrap{max-width:1320px;margin:0 auto;padding:0 28px 90px;}
+  .layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:28px;align-items:start;}
+
+  /* Hero */
+  .hero{padding:46px 0 30px;}
+  .hero .kicker{font-size:12px;letter-spacing:.3em;color:var(--red);font-weight:700;margin-bottom:14px;}
+  .hero h1{
+    font-family:Georgia,"Songti SC","SimSun",serif;font-size:50px;line-height:1.1;
+    margin:0;letter-spacing:.05em;font-weight:700;
+  }
+  .hero .sub{
+    display:block;font-size:14px;letter-spacing:.18em;color:var(--ink-3);
+    font-weight:400;margin-top:10px;font-family:system-ui,sans-serif;
+  }
+  .hero .lede{
+    font-size:16px;color:var(--ink-2);max-width:800px;margin:18px 0 0;
+    border-left:3px solid var(--red);padding-left:16px;
+  }
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+  .tag{font-size:12px;padding:4px 11px;border-radius:999px;background:var(--red-soft);color:var(--red);font-weight:600;}
+  .tag.gold{background:var(--gold-soft);color:var(--gold);}
+  .tag.blue{background:var(--blue-soft);color:var(--blue);}
+
+  /* 左侧竖向标签 */
+  .side{position:sticky;top:20px;}
+  .nav-title{font-size:11px;letter-spacing:.22em;color:var(--ink-3);font-weight:700;
+    padding:0 12px 10px;border-bottom:1px solid var(--line);margin-bottom:8px;}
+  .tabs{
+    display:flex;flex-direction:column;gap:3px;overflow-y:auto;max-height:calc(100vh - 110px);
+    padding-right:2px;scrollbar-width:thin;
+  }
+  .tabs::-webkit-scrollbar{width:5px;}
+  .tabs::-webkit-scrollbar-thumb{background:#c9bfae;border-radius:3px;}
+  .tab{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+    border:1px solid transparent;background:transparent;border-radius:7px;
+    padding:9px 12px;cursor:pointer;font-size:13.5px;color:var(--ink-2);font-weight:600;
+    white-space:nowrap;font-family:inherit;transition:.15s;
+  }
+  .tab:hover{color:var(--ink);background:#eee9df;}
+  .tab.active{background:var(--paper);color:var(--red);border-color:var(--line);
+    box-shadow:2px 2px 0 var(--red-soft);}
+  .tab .n{font-size:11px;color:var(--ink-3);font-weight:400;min-width:19px;}
+  .tab.active .n{color:var(--red);}
+  .tab.todo{border-style:dashed;border-color:#d9c9a4;background:var(--gold-soft);color:var(--gold);}
+  .tab.todo.active{background:var(--paper);border-style:solid;border-color:var(--line);
+    box-shadow:2px 2px 0 var(--gold-soft);}
+  .tab .badge{font-size:9.5px;background:var(--gold);color:#fff;border-radius:999px;
+    padding:1px 5px;margin-left:auto;font-weight:700;}
+  .side-hint{font-size:11px;color:var(--ink-3);padding:12px 12px 0;line-height:1.7;}
+
+  /* Panels */
+  .panel{display:none;background:var(--paper);border:1px solid var(--line);
+    border-radius:12px;padding:36px 42px 48px;margin-bottom:30px;min-width:0;}
+  .panel.active{display:block;animation:fade .22s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+
+  .panel h2{
+    font-family:Georgia,"Songti SC","SimSun",serif;font-size:28px;margin:0 0 6px;
+    letter-spacing:.02em;padding-bottom:10px;border-bottom:1px solid var(--line);
+  }
+  .panel h2 .num{color:var(--red);font-size:16px;margin-right:10px;font-family:system-ui,sans-serif;}
+  h3{font-size:16.5px;margin:28px 0 10px;color:var(--ink);}
+  h3::before{content:"";display:inline-block;width:4px;height:15px;background:var(--red);
+    margin-right:9px;vertical-align:-2px;border-radius:1px;}
+  p{margin:10px 0;color:var(--ink-2);}
+  strong{color:var(--ink);}
+  .lead-note{font-size:13.5px;color:var(--ink-3);margin:-2px 0 16px;}
+  kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;background:#eee9df;
+    border:1px solid #d8cfc0;border-radius:4px;padding:1px 5px;}
+
+  /* Cards & table */
+  .grid{display:grid;gap:14px;margin:18px 0;}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .card{background:#fcfbf8;border:1px solid var(--line);border-radius:10px;padding:18px 20px;}
+  .card h4{margin:0 0 6px;font-size:14.5px;color:var(--ink);}
+  .card p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.7;}
+  .card .lbl{font-size:11.5px;letter-spacing:.12em;color:var(--red);font-weight:700;display:block;margin-bottom:6px;}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;background:var(--paper);}
+  th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#faf8f4;font-size:12.5px;letter-spacing:.04em;color:var(--ink-2);
+    font-weight:700;border-bottom:1.5px solid var(--line);}
+  tbody tr:last-child td{border-bottom:none;}
+  blockquote{margin:18px 0;padding:14px 18px;background:var(--gold-soft);
+    border-left:3px solid var(--gold);border-radius:0 6px 6px 0;font-size:14px;color:var(--ink-2);}
+  blockquote p{margin:4px 0;}
+  ul{margin:10px 0;padding-left:22px;color:var(--ink-2);}
+  li{margin:5px 0;}
+  .pre{background:#f7f4ed;border:1px solid var(--line);border-radius:8px;padding:16px 20px;
+    font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--ink-2);
+    white-space:pre-wrap;line-height:1.8;margin:16px 0;}
+  .pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;
+    background:var(--blue-soft);color:var(--blue);}
+  .pill.g{background:var(--green-soft);color:var(--green);}
+  .pill.r{background:var(--red-soft);color:var(--red);}
+  .pill.y{background:var(--gold-soft);color:var(--gold);}
+
+  /* Placeholder panel */
+  .placeholder{
+    border:2px dashed #d9c9a4;background:linear-gradient(180deg,#fdfbf5,#fff);
+    border-radius:12px;padding:34px 36px;margin-top:24px;
+  }
+  .placeholder .ph-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .placeholder .ph-icon{font-size:26px;color:var(--gold);}
+  .placeholder h3{margin:0;}
+  .placeholder h3::before{display:none;}
+  .slot-list{margin-top:22px;}
+  .slot{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-top:1px dashed #e2d7bd;}
+  .slot .idx{font-size:12px;color:var(--gold);font-weight:700;min-width:26px;padding-top:2px;}
+  .slot .body{flex:1;}
+  .slot .body b{font-size:14px;color:var(--ink);}
+  .slot .body span{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px;}
+  .slot .st{font-size:11px;color:var(--ink-3);white-space:nowrap;padding-top:3px;}
+
+  footer{text-align:center;color:var(--ink-3);font-size:12px;padding:20px 0 0;}
+
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr;gap:10px;}
+    .side{position:static;}
+    .tabs{flex-direction:row;max-height:none;overflow-x:auto;padding-bottom:6px;}
+    .tabs::-webkit-scrollbar{width:auto;height:5px;}
+    .tab{width:auto;flex:0 0 auto;padding:8px 12px;}
+    .nav-title,.side-hint{display:none;}
+  }
+  @media(max-width:760px){
+    .wrap{padding:0 14px 60px;}
+    .hero h1{font-size:36px;}
+    .panel{padding:24px 18px 32px;}
+    .g2,.g3{grid-template-columns:1fr;}
+    table{font-size:12.5px;}
+    th,td{padding:8px 9px;}
+    .placeholder{padding:20px 16px;}
+    .slot{flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">CORE DESIGN · v1.1</div>
+    <h1>烈火三国<span class="sub">—— 核心设计 ——</span></h1>
+    <p class="lede">在方格战场上，用三十六位三国名将的生死，回答一个火纹式的问题：<br>「当天命可以被斩断，你还愿意相信人吗？」</p>
+    <div class="tags">
+      <span class="tag">SRPG 战棋</span><span class="tag">三国题材</span>
+      <span class="tag blue">烈火之剑玩法骨架</span><span class="tag blue">永久死亡</span>
+      <span class="tag gold">三线叙事</span><span class="tag gold">武器三角</span>
+    </div>
+  </header>
+
+  <div class="layout">
+  <aside class="side">
+    <div class="nav-title">章节目录</div>
+    <nav class="tabs" id="tabs" aria-label="章节导航">
+    <button class="tab active" data-tab="positioning"><span class="n">01</span>设计定位</button>
+    <button class="tab" data-tab="world"><span class="n">02</span>世界观</button>
+    <button class="tab" data-tab="gameplay"><span class="n">03</span>核心玩法</button>
+    <button class="tab todo" data-tab="numbers"><span class="n">04</span>数值系统<span class="badge">待补</span></button>
+    <button class="tab" data-tab="classes"><span class="n">05</span>兵种转职</button>
+    <button class="tab" data-tab="story"><span class="n">06</span>三线叙事</button>
+    <button class="tab" data-tab="characters"><span class="n">07</span>角色名册</button>
+    <button class="tab" data-tab="stages"><span class="n">08</span>关键关卡</button>
+    <button class="tab" data-tab="relics"><span class="n">09</span>神兵圣器</button>
+    <button class="tab" data-tab="art"><span class="n">10</span>美术音乐</button>
+    <button class="tab" data-tab="scale"><span class="n">11</span>体量难度</button>
+    <button class="tab" data-tab="tradeoffs"><span class="n">12</span>取舍风险</button>
+    <button class="tab" data-tab="summary"><span class="n">13</span>总结</button>
+    </nav>
+    <div class="side-hint"><kbd>←</kbd> <kbd>→</kbd> 键翻页<br>共 13 章 · 04 待补</div>
+  </aside>
+
+  <main class="main">
+  <!-- 01 设计定位 -->
+  <section class="panel active" id="panel-positioning">
+    <h2><span class="num">01</span>设计定位：不是换皮，是"结构对位"</h2>
+    <p class="lead-note">三国与火纹的结合点，不在人物名字，而在两者共有的三个母题。</p>
+    <p>《火焰之纹章：烈火之剑》的骨架是三样东西：<strong>网格回合制战棋</strong>、<strong>不可逆的死亡代价</strong>、<strong>三线交织的群像叙事</strong>。而三国最动人的地方恰好也是三样：<strong>名将的陨落</strong>、<strong>阵营的抉择</strong>、<strong>天命的争夺</strong>。两者天然咬合，不需要生硬嫁接。</p>
+    <table>
+      <thead><tr><th>母题</th><th>火纹</th><th>三国</th><th>结合逻辑</th></tr></thead>
+      <tbody>
+        <tr><td>死亡</td><td>角色战死永久退场</td><td>关羽、典韦、孙坚之死不可挽回</td><td>"一步错满盘输" = "一将失天下变"</td></tr>
+        <tr><td>抉择</td><td>琳 / 艾利乌德 / 赫克托耳三视角</td><td>孙坚 / 刘备 / 曹操三道路</td><td>同一场乱世，三种答案</td></tr>
+        <tr><td>天命</td><td>人龙战争后龙族被封印</td><td>传国玉玺 = 天命</td><td>玉玺即封印黄龙的容器</td></tr>
+      </tbody>
+    </table>
+    <h3>核心融合映射</h3>
+    <table>
+      <thead><tr><th>《烈火之剑》元素</th><th>《烈火三国》对应</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>艾雷布大陆</td><td>汉末九州（司隶、冀、豫、徐、青、荆、扬、益、凉）</td><td>按州划分战区</td></tr>
+        <tr><td>八神将</td><td><strong>炎汉八柱</strong>——随高祖斩黄龙的八位开国武将</td><td>八柱分封八州，后裔即各势力名将</td></tr>
+        <tr><td>人龙战争</td><td><strong>黄龙之乱</strong>——汉初黄龙作乱，被八柱以玉玺封印</td><td>千年后封印松动，即本作开端</td></tr>
+        <tr><td>龙族 / 炎龙</td><td><strong>黄龙</strong>（龙气本体）</td><td>最终 Boss，非"恶龙"而是失控的天命</td></tr>
+        <tr><td>烈火之剑（圣器）</td><td><strong>传国玉玺</strong> + <strong>炎汉之剑</strong></td><td>玉玺是钥匙，炎汉剑是斩断龙脉的刃</td></tr>
+        <tr><td>黑之牙</td><td><strong>黄巾余孽 / 影卫</strong></td><td>贯穿三线的暗线敌人</td></tr>
+        <tr><td>妮梅尔</td><td><strong>张角</strong>（表层）→ <strong>幕后执棋者</strong></td><td>二周目揭示真正操纵者</td></tr>
+        <tr><td>玩家化身"军师"</td><td><strong>军师</strong>（可自定义姓名、性别）</td><td>剧情中被点名，增强代入</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 02 世界观 -->
+  <section class="panel" id="panel-world">
+    <h2><span class="num">02</span>世界观：天命是一条会苏醒的龙</h2>
+    <h3>历史设定的一层"奇幻底"</h3>
+    <p>高祖斩白蛇起义的传说，在本作中被改写为：高祖斩的是一条<strong>幼年黄龙</strong>。黄龙未死，被八柱以大禹九鼎之力封入<strong>传国玉玺</strong>，玉玺由此成为"天命"的实体。</p>
+    <p>得玉玺者得天下——不是因为名分，而是因为玉玺在缓慢释放龙气，让持有者获得超凡的统御力，同时被龙气一点点侵蚀。</p>
+    <p>千年之后，玉玺辗转流落。张角得《太平要术》残卷，窥见玉玺之秘，以黄巾之乱为掩护，试图打破封印、唤醒黄龙。而各路诸侯争夺玉玺，其实都在不知不觉中成为"放龙"的一环。</p>
+    <h3>三条道路，三种答案</h3>
+    <table>
+      <thead><tr><th>路线</th><th>��念</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill g">仁 · 刘备线</span></td><td>「人可胜天」</td><td>相信人心高于天命，目标是毁掉玉玺、斩断龙脉，让天下回到"人治"。代价是失去天命庇护，乱世会更长。</td></tr>
+        <tr><td><span class="pill r">霸 · 曹操线</span></td><td>「以龙驭人」</td><td>承认龙气的力量，选择掌控它而非摧毁它。用玉玺统一天下，但必须承受被侵蚀的风险与孤独。</td></tr>
+        <tr><td><span class="pill">烈 · 孙坚线</span></td><td>「血承八柱」</td><td>孙氏自认八柱后裔，誓以血脉之力重新封印黄龙。这条线揭开"八柱"真相，也是整个故事的钥匙。</td></tr>
+      </tbody>
+    </table>
+    <blockquote><p><strong>叙事诡计</strong>：三条线单独看都是"正统王道"；只有三线全通（真结局），才会发现——黄龙从来不是敌人，它只是<strong>被人类对天命的执念所污染</strong>。真正的反派，是"想替天行道"的每一个人。</p></blockquote>
+  </section>
+
+  <!-- 03 核心玩法 -->
+  <section class="panel" id="panel-gameplay">
+    <h2><span class="num">03</span>核心玩法：每一步都有代价</h2>
+    <p class="lead-note">完全继承烈火之剑的战棋骨架，只在"三国可承载"的地方做增量。</p>
+    <h3>基础循环</h3>
+    <p>方格地图 → 我方回合（移动 / 攻击 / 待机 / 使用道具 / 交换）→ 敌方回合 → 循环。</p>
+    <p>胜负条件多样：<strong>歼灭</strong>、<strong>占领城池</strong>、<strong>护送</strong>、<strong>坚守 N 回合</strong>、<strong>单挑击杀</strong>。地图包含平原、山地、森林、河流、城池、关隘，影响移动消耗与防御加成。</p>
+    <h3>武器三角（三国化）</h3>
+    <p>沿用火纹经典循环，只把武器名称换成三国兵器体系。克制方获得<strong>命中 +15、伤害 +1</strong>（数值待平衡）。</p>
+    <div class="pre">剑（轻快·高必杀）  ──克──▶  斧 / 重兵（刀·锤，高攻低命中）
+       ▲                                    │
+       │                                   克
+       │                                    ▼
+     枪克剑  ◀──────────────  枪 / 戟（均衡·骑兵主用）</div>
+    <ul>
+      <li><strong>剑</strong> 克 <strong>斧（重兵）</strong></li>
+      <li><strong>斧（重兵）</strong> 克 <strong>枪（长枪/戟）</strong></li>
+      <li><strong>枪（长枪/戟）</strong> 克 <strong>剑</strong></li>
+      <li><strong>弓</strong> 独立于三角之外，对<strong>骑兵与飞行单位</strong>有特效</li>
+    </ul>
+    <h3>谋略三角（对应魔法三角）</h3>
+    <p>火纹的魔法三角（元素→光→暗→元素）在三国的对应物是"谋略体系"：</p>
+    <ul>
+      <li><strong>火计</strong>（对应元素，攻高）→ 克 <strong>王道</strong>（对应光，辅助/治疗）</li>
+      <li><strong>王道</strong> → 克 <strong>妖术</strong>（对应暗，debuff）</li>
+      <li><strong>妖术</strong> → 克 <strong>火计</strong></li>
+    </ul>
+    <h3>四大核心系统</h3>
+    <table>
+      <thead><tr><th>系统</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>永久死亡</strong></td><td>武将战死即永久退场，后续剧情、支援对话、专属结局全部消失。为照顾新手提供"休养模式"（战败撤退、不下场）作为可选开关，默认关闭；使用后无法解锁真结局。</td></tr>
+        <tr><td><strong>支援与羁绊</strong></td><td>特定武将相邻作战累积好感，触发 C / B / A 三级支援对话，相邻时获得命中、回避、暴击加成。三国特有"义结"关系（桃园三兄弟、孙策周瑜、曹操郭嘉）可达 <strong>S 级</strong>，解锁合击技。</td></tr>
+        <tr><td><strong>转职与兵种</strong></td><td>10 级可用"兵符"转职，部分武将拥有专属上级职业（如关羽→武圣）。转职保留成长，武器熟练度 E→S 决定能否使用神兵。</td></tr>
+        <tr><td><strong>天候与阵法</strong></td><td>继承火纹天气系统（雨雪雾影响命中与视野），新增"阵法"：相邻友军达到特定阵型时触发加成（锋矢阵加攻、方圆阵加防、雁行阵加射程）。</td></tr>
+      </tbody>
+    </table>
+    <h3>本作增量：士气与单挑</h3>
+    <p><strong>士气值</strong>：每击杀一名敌将、每失去一名友军，全军士气浮动，影响命中与暴击。这让"该不该救这名武将"从情感问题变成战术问题。</p>
+    <p><strong>单挑</strong>：当双方主将相邻且都满足条件时，可发起单挑，进入独立的 1v1 演出式战斗。胜者获得大幅士气加成，败者直接重伤退场。这是三国最独特的演出点，也是火纹没有的增量。</p>
+  </section>
+
+  <!-- 04 数值系统（占位） -->
+  <section class="panel" id="panel-numbers">
+    <h2><span class="num">04</span>数值系统<span class="badge" style="font-size:11px;background:var(--gold);color:#fff;border-radius:999px;padding:3px 9px;margin-left:12px;vertical-align:4px;">待补</span></h2>
+    <p class="lead-note">本标签页预留给数值计算内容，等待设计稿填入。</p>
+    <p>目前正文尚在编写中。为避免后续返工，下面先把<strong>其他章节已经明确提到的数值线索</strong>整理成待填槽位——填入时逐条对照即可，不必重新从全文里翻找。</p>
+
+    <div class="placeholder">
+      <div class="ph-head"><div class="ph-icon">◈</div><h3>待填内容清单</h3></div>
+      <p style="margin:0;font-size:13px;">以下是从各章节提取出的已确定 / 待定数值点，按此结构补充即可保持全文档一致。</p>
+      <div class="slot-list">
+        <div class="slot"><div class="idx">01</div><div class="body"><b>战斗公式</b><span>伤害 / 命中 / 必杀 / 追击 的完整计算式与取值顺序</span></div><div class="st">核心代码已实现</div></div>
+        <div class="slot"><div class="idx">02</div><div class="body"><b>武器三角修正</b><span>克制方命中 +15、伤害 +1（原文标注"数值待平衡"）</span></div><div class="st">待确认</div></div>
+        <div class="slot"><div class="idx">03</div><div class="body"><b>兵种基础值</b><span>8 条职业线的 HP / 力 / 技 / 速 / 防 / 运 / 移动</span></div><div class="st">待设计</div></div>
+        <div class="slot"><div class="idx">04</div><div class="body"><b>成长率</b><span>各职业、各武将的成长率差异与个体修正</span></div><div class="st">待设计</div></div>
+        <div class="slot"><div class="idx">05</div><div class="body"><b>武器熟练度</b><span>E→S 升级门槛、神兵使用条件、熟练度对命中的影响</span></div><div class="st">待设计</div></div>
+        <div class="slot"><div class="idx">06</div><div class="body"><b>支援加成</b><span>C / B / A / S 四级各自的命中、回避、暴击加成数值</span></div><div class="st">待设计</div></div>
+        <div class="slot"><div class="idx">07</div><div class="body"><b>士气系统</b><span>击杀 / 损失友军的浮动幅度、上下限、对命中暴击的换算</span></div><div class="st">待设计</div></div>
+        <div class="slot"><div class="idx">08</div><div class="body"><b>地形与天候</b><span>平原/山地/森林/河流的移动消耗与防御回避加成；雨雪雾修正</span></div><div class="st">待设计</div></div>
+        <div class="slot"><div class="idx">09</div><div class="body"><b>阵法加成</b><span>锋矢（攻）/ 方圆（防）/ 雁行（射程）的触发条件与数值</span></div><div class="st">待设计</div></div>
+        <div class="slot"><div class="idx">10</div><div class="body"><b>难度修正</b><span>普通 / 困难 / 修罗 三档的敌方属性倍率与资源系数</span></div><div class="st">待设计</div></div>
+        <div class="slot"><div class="idx">11</div><div class="body"><b>玉玺侵蚀</b><span>持有者每回合的属性波动规则与风险曲线</span></div><div class="st">待设计</div></div>
+      </div>
+    </div>
+    <blockquote><p>提示：战斗公式已在工程 <code>src/game/core/combat.ts</code> 中实现并有单测覆盖，数值填表时可直接对照代码，避免出现"文档写一套、代码跑另一套"。</p></blockquote>
+  </section>
+
+  <!-- 05 兵种与转职 -->
+  <section class="panel" id="panel-classes">
+    <h2><span class="num">05</span>兵种与转职树</h2>
+    <p class="lead-note">八条基础职业线，覆盖三国战场的主要角色类型。</p>
+    <table>
+      <thead><tr><th>基础职业</th><th>武器</th><th>一转</th><th>二转 / 专属</th><th>代表武将</th></tr></thead>
+      <tbody>
+        <tr><td>剑客</td><td>剑</td><td>剑豪</td><td>剑圣</td><td>刘备、姜维</td></tr>
+        <tr><td>枪兵</td><td>枪</td><td>龙枪骑</td><td>龙胆将</td><td>赵云、张辽</td></tr>
+        <tr><td>重兵</td><td>斧 / 刀</td><td>虎卫</td><td>虎痴 / 武圣</td><td>许褚、典韦、关羽</td></tr>
+        <tr><td>弓手</td><td>弓</td><td>神射</td><td>连弩将</td><td>黄忠、太史慈</td></tr>
+        <tr><td>骑兵</td><td>枪 / 剑</td><td>轻骑</td><td>铁骑</td><td>马超、夏侯渊</td></tr>
+        <tr><td>谋士</td><td>火计 / 王道 / 妖术</td><td>军师</td><td>大贤良师</td><td>诸葛亮、郭嘉、周瑜</td></tr>
+        <tr><td>医者</td><td>王道（治疗）</td><td>名医</td><td>方士</td><td>华佗、张仲景</td></tr>
+        <tr><td>舞者</td><td>—（再动 / 增益）</td><td>舞姬</td><td>天女</td><td>貂蝉、大乔小乔</td></tr>
+      </tbody>
+    </table>
+    <blockquote><p><strong>设计要点</strong>：舞者职业对应火纹的"再动"机制（让已行动友军再动一次），是战棋中极强的战术单位。貂蝉作为可招募舞者，既是剧情关键（离间董卓吕布），也是战场上的胜负手——人物设定与机制完全统一。</p></blockquote>
+  </section>
+
+  <!-- 06 三线叙事 -->
+  <section class="panel" id="panel-story">
+    <h2><span class="num">06</span>三线叙事：同一场乱世，三种答案</h2>
+    <p class="lead-note">结构对齐烈火之剑：短篇教学 → 主线正篇 → 二周目补充。</p>
+    <table>
+      <thead><tr><th>篇章</th><th>篇幅</th><th>解锁条件</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><strong>第一篇 · 江东烈血</strong><br><span class="pill">孙坚线</span></td><td>约 10 章</td><td>首次通关必玩</td><td>从讨伐黄巾起家到讨董联盟中的汜水关、虎牢关。规模小、目标单纯，逐步教会移动、克制、支援、转职——<strong>本质是伪装成剧情的新手教程</strong>。结局停在孙坚于岘山中伏、玉玺初现。</td></tr>
+        <tr><td><strong>第二篇 · 仁德之路</strong><br><span class="pill g">刘备线</span></td><td>约 28 章</td><td>通关第一篇</td><td>从桃园结义到徐州、荆州、入蜀。以"毁玺断龙"为目标，串联群雄逐鹿全貌。关键战役：长坂坡护送、赤壁火攻、定军山决战。</td></tr>
+        <tr><td><strong>第三篇 · 霸业之路</strong><br><span class="pill r">曹操线</span></td><td>约 20 章</td><td>通关第二篇（二周目）</td><td>以曹操视角重走同一段历史，色调更暗。揭示"挟天子"背后的龙气侵蚀、郭嘉之死的真相、玉玺真正的用途。</td></tr>
+        <tr><td><strong>终章 · 洛阳龙醒</strong><br><span class="pill y">真结局</span></td><td>约 4 章</td><td>三线全通</td><td>三线视角合一，直面黄龙。明白八柱封印真相与军师身世。最终选择：斩龙（人治）/ 驭龙（霸业）/ 承龙（血脉），对应三条线的信念，没有绝对对错。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 07 角色名册 -->
+  <section class="panel" id="panel-characters">
+    <h2><span class="num">07</span>角色名册（首批约 36 名可招募）</h2>
+    <p class="lead-note">对标烈火之剑的 44 人规模，本作首批控制在 36 人，保证每人都有支援对话与专属结局。</p>
+    <div class="grid g2">
+      <div class="card"><span class="lbl">蜀 · 仁（10）</span><p>刘备（剑·主角）、关羽（重兵·武圣）、张飞（枪·猛将）、赵云（枪骑·龙胆）、诸葛亮（谋士·火计）、黄忠（弓·老将）、马超（骑兵）、庞统（谋士·妖术）、姜维（剑·后期）、糜竺（商·后勤）</p></div>
+      <div class="card"><span class="lbl">魏 · 霸（11）</span><p>曹操（剑·主角）、夏侯惇（枪）、夏侯渊（弓骑）、张辽（枪骑）、许褚（重兵·虎痴）、典韦（重兵·护卫）、郭嘉（谋士·奇谋）、荀彧（谋士·王道）、司马懿（谋士·妖术·后期）、曹仁（守城）、张郃（枪骑）</p></div>
+      <div class="card"><span class="lbl">吴 · 烈（9）</span><p>孙坚（刀·主角）、孙策（枪·小霸王）、周瑜（谋士·火计）、太史慈（弓）、甘宁（短兵·水战）、黄盖（重兵·火攻）、鲁肃（谋士·王道）、陆逊（谋士·火计·后期）、大乔（舞者）</p></div>
+      <div class="card"><span class="lbl">群 · 乱（6）</span><p>吕布（戟·最强·条件招募）、貂蝉（舞者·剧情关键）、陈宫（谋士）、袁绍（枪·中立转敌对）、张角（反派·不可招募）、董卓（反派·Boss）</p></div>
+    </div>
+    <h3>核心人物的"火纹式弧光"</h3>
+    <table>
+      <thead><tr><th>角色</th><th>定位</th><th>人物弧光</th></tr></thead>
+      <tbody>
+        <tr><td><strong>刘备</strong></td><td>对应艾利乌德：仁厚、成长、主线视角</td><td>从"织席贩履"到"以仁聚人"，最大的成长不是武力，而是学会在必须牺牲时下令。</td></tr>
+        <tr><td><strong>曹操</strong></td><td>对应赫克托耳：豪迈、力量、黑暗视角</td><td>从"治世能臣"到"乱世奸雄"，他不是变坏，而是看清了"仁德救不了这个时代"。</td></tr>
+        <tr><td><strong>孙坚</strong></td><td>对应琳：入门视角、身世之秘</td><td>以"八柱后裔"的血脉为线索，他的死不是终点，而是揭开世界观真相的起点。</td></tr>
+        <tr><td><strong>关羽</strong></td><td>可永久死亡的最强重兵</td><td>玩家的"安心牌"。正因如此，他的死亡（若发生）会成为整局游戏最重的记忆点。</td></tr>
+        <tr><td><strong>貂蝉</strong></td><td>舞者 · 再动核心</td><td>不是花瓶：一次"再动"可能决定战役胜负，也可能是离间董吕的唯一钥匙。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 08 关键关卡 -->
+  <section class="panel" id="panel-stages">
+    <h2><span class="num">08</span>关键关卡设计</h2>
+    <p class="lead-note">每一关都要有一个"必须做取舍"的机制点。</p>
+    <table>
+      <thead><tr><th>关卡</th><th>类型</th><th>设计要点</th></tr></thead>
+      <tbody>
+        <tr><td><strong>黄巾讨伐</strong></td><td>歼灭 · 教学</td><td>3 名友军 vs 分散流寇，强制教学移动与武器三角。首次让玩家体验"弓箭手被近战贴脸就死"。</td></tr>
+        <tr><td><strong>汜水关</strong></td><td>单挑击杀</td><td>华雄据守关隘，正面强攻伤亡极大。正确解法是触发关羽单挑——教玩家"单挑"系统与地形劣势。</td></tr>
+        <tr><td><strong>虎牢关</strong></td><td>坚守 · 劝退关</td><td>吕布不可战胜（数值碾压），目标是撑过 8 回合等联军撤退。第一课是"有些敌人现在打不过"。</td></tr>
+        <tr><td><strong>长坂坡</strong></td><td>护送</td><td>保护平民单位穿过地图，赵云单骑断后。平民会乱跑，逼迫玩家做"救谁"的取舍。</td></tr>
+        <tr><td><strong>赤壁</strong></td><td>火攻 · 天候</td><td>东南风是关键机制：风向前火计无效，风向后火势蔓延全图。玩家需先夺取风向祭坛。</td></tr>
+        <tr><td><strong>定军山</strong></td><td>高地决战</td><td>占据高地获得射程与命中加成。黄忠的"老当益壮"专属技在此关觉醒。</td></tr>
+        <tr><td><strong>洛阳龙醒</strong></td><td>最终战</td><td>黄龙多阶段：龙气护盾需先破坏三处"命柱"；最终阶段强制抽取玩家最强武将的"羁绊"作为攻击力——情感与机制的双重高潮。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 09 神兵圣器 -->
+  <section class="panel" id="panel-relics">
+    <h2><span class="num">09</span>神兵与圣器</h2>
+    <table>
+      <thead><tr><th>神兵</th><th>持有者</th><th>类型</th><th>特性</th></tr></thead>
+      <tbody>
+        <tr><td><strong>青龙偃月刀</strong></td><td>关羽</td><td>重兵</td><td>高攻、必杀率极高，对骑兵额外伤害。关羽阵亡则永久遗失。</td></tr>
+        <tr><td><strong>丈八蛇矛</strong></td><td>张飞</td><td>枪</td><td>攻击范围 1–2 格，反击优先。</td></tr>
+        <tr><td><strong>方天画戟</strong></td><td>吕布</td><td>枪 / 斧</td><td>全游戏最强，可攻击两次。仅在特定条件下可夺取。</td></tr>
+        <tr><td><strong>雌雄双股剑</strong></td><td>刘备</td><td>剑</td><td>攻击两次但单次伤害较低；象征"仁者双刃"。</td></tr>
+        <tr><td><strong>七星宝刀</strong></td><td>曹操</td><td>短兵</td><td>对"主将"单位特攻，刺杀董卓剧情专用。</td></tr>
+        <tr><td><strong>倚天剑</strong></td><td>曹操</td><td>剑</td><td>统率范围内友军命中提升。</td></tr>
+        <tr><td><strong>传国玉玺</strong></td><td>关键道具</td><td>圣器</td><td>封印黄龙的钥匙。持有者全军士气 +20，但每回合承受"龙气侵蚀"（属性波动）。最终抉择核心。</td></tr>
+        <tr><td><strong>炎汉之剑</strong></td><td>主角军师（终章）</td><td>圣器</td><td>唯一能斩断龙脉的武器。终章由玩家亲自持有。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 10 美术音乐 -->
+  <section class="panel" id="panel-art">
+    <h2><span class="num">10</span>美术与音乐</h2>
+    <h3>美术方向：GBA 像素的"三国化"</h3>
+    <p>延续烈火之剑的双层美术：<strong>地图单元为 Q 版二头身</strong>，便于在方格中快速辨识兵种；<strong>战斗动画则大幅拉伸表现力</strong>——关羽的拖刀、赵云的连刺、周瑜的火计，都做独立演出且可开关。</p>
+    <p>色调以<strong>赭红、墨黑、竹青</strong>为主，营造汉末的厚重感；UI 采用竹简与印章的视觉元素。</p>
+    <h3>音乐方向：古风管弦</h3>
+    <p>对标辻横由佳的管弦质感，但编制换成<strong>古筝、笛、箫、编钟、战鼓</strong>。三条线各有主题：孙吴用箫与浪声、蜀汉用笛与鼓、曹魏用编钟与低音弦。最终战的黄龙主题采用"人声吟唱 + 战鼓"，营造天命压顶的压迫感。</p>
+    <h3>单挑演出</h3>
+    <p>单挑是三国独有的高光时刻。采用<strong>斜视角分屏 + 水墨特写</strong>：双方主将各占半屏，招式名以书法字体弹出，胜负瞬间定格为"墨迹炸裂"。这是最容易成为玩家截图传播的画面。</p>
+  </section>
+
+  <!-- 11 体量难度 -->
+  <section class="panel" id="panel-scale">
+    <h2><span class="num">11</span>体量、难度与体验曲线</h2>
+    <table>
+      <thead><tr><th>项目</th><th>设计</th></tr></thead>
+      <tbody>
+        <tr><td><strong>体量</strong></td><td>主线 15–20 小时。三线合计约 62 章（10 + 28 + 20 + 真结局 4）。可招募 36 人，支援对话约 120 组。</td></tr>
+        <tr><td><strong>难度</strong></td><td>普通 / 困难 / 修罗。困难模式敌人属性提升且资源紧张；休养模式关闭永久死亡，但锁定真结局。</td></tr>
+        <tr><td><strong>曲线</strong></td><td>先教后考。第一篇全程教学，第二篇逐步加压，第三篇（二周目）放开限制，让熟练玩家体验"无引导"的硬核。</td></tr>
+      </tbody>
+    </table>
+    <p><strong>体验节奏</strong>：每 3–4 关安排一次"喘息关"（低压力、可练级），避免连续高强度导致疲劳；每篇章结尾安排一次"不可战胜"或"必败"的叙事关，用挫败感推动剧情转折——这是火纹最擅长、也最容易被忽视的叙事手法。</p>
+  </section>
+
+  <!-- 12 取舍风险 -->
+  <section class="panel" id="panel-tradeoffs">
+    <h2><span class="num">12</span>设计取舍与风险</h2>
+    <table>
+      <thead><tr><th>取舍点</th><th>选择</th><th>理由</th></tr></thead>
+      <tbody>
+        <tr><td>历史忠实度</td><td><strong>大事不虚，小事不拘</strong></td><td>官渡、赤壁、夷陵等大势不改；具体战斗过程、人物年龄与死亡时机可调整，为战棋关卡服务。</td></tr>
+        <tr><td>角色数量</td><td><strong>砍到 36 人</strong></td><td>烈火之剑 44 人中有大量"仅可招募一次"的过场角色。本作宁可少而精，保证每人都有人物弧光。</td></tr>
+        <tr><td>永久死亡</td><td><strong>默认开启，可选关闭</strong></td><td>三国题材的重量感来自"名将会死"。完全关闭会削弱主题，完全强制会劝退新手，故做成可选但影响真结局。</td></tr>
+        <tr><td>奇幻浓度</td><td><strong>低魔设定</strong></td><td>龙气、玉玺是"世界规则"而非"法术乱飞"。谋士的火计表现为战术而非魔法弹，保持三国的历史质感。</td></tr>
+        <tr><td>三线顺序</td><td><strong>强制线性解锁</strong></td><td>沿用火纹的"教学→主线→二周目"结构，确保新玩家不被劝退，同时给老玩家二周目的叙事惊喜。</td></tr>
+      </tbody>
+    </table>
+    <blockquote><p><strong>最大风险</strong>：三国 IP 认知度极高，玩家对人物的"既定印象"很强。若某个角色的性格或结局偏离大众认知（如让关羽投降、让诸葛亮早死），极易引发争议。<br>应对策略：<strong>偏离必须给出更强的叙事理由</strong>，而不是为机制服务而强行改编。</p></blockquote>
+  </section>
+
+  <!-- 13 总结 -->
+  <section class="panel" id="panel-summary">
+    <h2><span class="num">13</span>总结</h2>
+    <p>《烈火三国》把火纹的"战棋 + 永久死亡 + 三线叙事"完整移植到汉末，用<strong>传国玉玺封印黄龙</strong>把三国的"天命"变成可斩断的实体。</p>
+    <p>玩家在方格战场上失去的每一位名将，都会成为最终抉择时的一份重量——这正是《烈火之剑》最珍贵、也最值得被三国重新讲一遍的东西。</p>
+    <div class="grid g3" style="margin-top:30px;">
+      <div class="card"><span class="lbl">已成型</span><p>定位、世界观、玩法骨架、三线结构、角色名册、关卡、神兵、视听、体量、取舍</p></div>
+      <div class="card"><span class="lbl">待补充</span><p>数值系统（本版预留标签页）+ 各章节后续逐个深化</p></div>
+      <div class="card"><span class="lbl">实现状态</span><p>M0 工程骨架 / M1 战斗场景已完成；美术管线仍在迭代</p></div>
+    </div>
+    <p style="margin-top:28px;font-size:12.5px;color:var(--ink-3);">文档版本：v1.1 ｜ 设计范围：概念与系统设计 ｜ 参考基准：《火焰之纹章：烈火之剑》（Intelligent Systems / 任天堂，2003）· 题材：三国志</p>
+  </section>
+
+  </main>
+  </div>
+
+  <footer>烈火三国——核心设计 · 左侧导航版 · 按 ← → 键翻页</footer>
+</div>
+
+<script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+
+  function activate(id, push){
+    var target = document.getElementById('panel-' + id);
+    if(!target) return;
+    tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.tab === id); });
+    panels.forEach(function(p){ p.classList.toggle('active', p.id === 'panel-' + id); });
+    if(push !== false && history.replaceState){
+      history.replaceState(null, '', '#' + id);
+    }
+    var activeTab = document.querySelector('.tab.active');
+    if(activeTab) activeTab.scrollIntoView({block:'nearest', inline:'nearest', behavior:'smooth'});
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ activate(t.dataset.tab); });
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var i = tabs.findIndex(function(t){ return t.classList.contains('active'); });
+    var next = e.key === 'ArrowRight' ? i + 1 : i - 1;
+    if(next >= 0 && next < tabs.length){ e.preventDefault(); activate(tabs[next].dataset.tab); }
+  });
+
+  window.addEventListener('hashchange', function(){
+    activate(location.hash.replace('#',''), false);
+  });
+
+  var initial = location.hash.replace('#','');
+  if(initial && document.getElementById('panel-' + initial)) activate(initial, false);
+})();
+</script>
+</body>
+</html>
