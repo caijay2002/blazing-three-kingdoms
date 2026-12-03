@@ -47,31 +47,51 @@ const PALETTES: Readonly<Record<IconSide, Palette>> = {
 
 const SHADOW = '<ellipse cx="20" cy="45" rx="10.5" ry="2.1" fill="#1a1410" opacity="0.22"/>';
 
-/** 两腿：左腿在前、右腿稍后，形成侧身感。 */
+/** 两腿：左腿在前、右腿稍后；小腿加深色靴筒与翻边。 */
 function legs(p: Palette, width = 3.6): string {
   const outline = width + 2.4;
-  return [
-    `<line x1="17.2" y1="28.6" x2="15" y2="44.6" stroke="${OUTLINE}" stroke-width="${outline}" stroke-linecap="round"/>`,
-    `<line x1="17.2" y1="28.6" x2="15" y2="44.6" stroke="${p.dark}" stroke-width="${width}" stroke-linecap="round"/>`,
-    `<line x1="22.8" y1="28.6" x2="24.8" y2="44.6" stroke="${OUTLINE}" stroke-width="${outline}" stroke-linecap="round"/>`,
-    `<line x1="22.8" y1="28.6" x2="24.8" y2="44.6" stroke="${p.dark}" stroke-width="${width}" stroke-linecap="round"/>`,
-  ].join('');
+  const parts: string[] = [];
+  for (const [x1, x2] of [[17.2, 15], [22.8, 24.8]] as const) {
+    parts.push(
+      `<line x1="${x1}" y1="28.6" x2="${x2}" y2="44.6" stroke="${OUTLINE}" stroke-width="${outline}" stroke-linecap="round"/>`,
+      `<line x1="${x1}" y1="28.6" x2="${x2}" y2="44.6" stroke="${p.dark}" stroke-width="${width}" stroke-linecap="round"/>`,
+    );
+    const bx1 = x1 + (x2 - x1) * 0.6;
+    const by1 = 28.6 + (44.6 - 28.6) * 0.6;
+    parts.push(
+      `<line x1="${bx1}" y1="${by1}" x2="${x2}" y2="44.6" stroke="${OUTLINE}" stroke-width="${outline + 0.2}" stroke-linecap="round"/>`,
+      `<line x1="${bx1}" y1="${by1}" x2="${x2}" y2="44.6" stroke="#3a2a1c" stroke-width="${width + 0.1}" stroke-linecap="round"/>`,
+      `<line x1="${bx1 - 0.9}" y1="${by1}" x2="${bx1 + 1}" y2="${by1}" stroke="${OUTLINE}" stroke-width="1.7" stroke-linecap="round"/>`,
+      `<line x1="${bx1 - 0.9}" y1="${by1}" x2="${bx1 + 1}" y2="${by1}" stroke="#7a5532" stroke-width="0.65" stroke-linecap="round"/>`,
+    );
+  }
+  return parts.join('');
 }
 
-/** 躯干：肩宽明显大于腰，配合腰带形成收腰。 */
+/** 躯干：收腰梯形 + 三道甲片分线 + 铆钉 + 腰带扣。 */
 function torso(p: Palette, shoulder = 6.6, waist = 5.4): string {
   return [
     `<path d="M${20 - shoulder} 19.4 L${20 + shoulder} 19.4 L${20 + waist} 28.8 L${20 - waist} 28.8 Z" fill="${p.main}" stroke="${OUTLINE}" stroke-width="2.2" stroke-linejoin="round"/>`,
     `<path d="M${20 - shoulder + 1.3} 20.3 L${20 + shoulder - 1.3} 20.3" stroke="${p.light}" stroke-width="1.5"/>`,
+    `<path d="M${20 - shoulder + 0.9} 22.5 L${20 + shoulder - 0.9} 22.5" stroke="${OUTLINE}" stroke-width="0.45" opacity="0.5"/>`,
+    `<path d="M${20 - shoulder + 1.1} 22.9 L${20 + shoulder - 1.1} 22.9" stroke="${p.light}" stroke-width="0.4" opacity="0.55"/>`,
+    `<path d="M${20 - waist - 0.5} 24.5 L${20 + waist + 0.5} 24.5" stroke="${OUTLINE}" stroke-width="0.45" opacity="0.5"/>`,
+    `<circle cx="${20 - waist + 1.1}" cy="23.6" r="0.42" fill="${GOLD}" opacity="0.85"/>`,
+    `<circle cx="${20 + waist - 1.1}" cy="23.6" r="0.42" fill="${GOLD}" opacity="0.85"/>`,
     `<rect x="${20 - waist - 0.2}" y="25.2" width="${waist * 2 + 0.4}" height="3.1" rx="0.8" fill="${p.dark}" stroke="${OUTLINE}" stroke-width="1.2"/>`,
+    `<rect x="18.7" y="25.7" width="2.6" height="2" rx="0.4" fill="${GOLD}" stroke="${OUTLINE}" stroke-width="0.5"/>`,
   ].join('');
 }
 
-/** 披风：从右肩垂到小腿，露出双脚；靠对比色撑起剪影。 */
+/** 披风：从右肩垂到小腿；加褶皱暗线与下摆压边。 */
 function cape(p: Palette): string {
   return [
     `<path d="M24.6 18.2 L34.2 26 L32.8 38 L23 39.2 L21.9 27.6 Z" fill="${p.cape}" stroke="${OUTLINE}" stroke-width="1.8" stroke-linejoin="round"/>`,
     `<path d="M27 20.8 L32 26.8 L31.2 35.4" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.22"/>`,
+    `<path d="M25.6 22.4 L24.5 37" stroke="#000000" stroke-width="0.5" opacity="0.22"/>`,
+    `<path d="M29.2 25.2 L28.4 37.6" stroke="#000000" stroke-width="0.5" opacity="0.22"/>`,
+    `<path d="M32 29 L31.4 37.4" stroke="#000000" stroke-width="0.45" opacity="0.18"/>`,
+    `<path d="M23.2 37.9 L32.5 36.7" stroke="${OUTLINE}" stroke-width="0.7" opacity="0.45"/>`,
   ].join('');
 }
 
@@ -85,8 +105,10 @@ function arm(p: Palette, x1: number, y1: number, x2: number, y2: number, width =
 
 function head(cx = 20, cy = 11.9, r = 6.0): string {
   return [
-    `<rect x="${cx - 2.1}" y="${cy + 4.7}" width="4.2" height="3.2" fill="${SKIN_DARK}"/>`,
+    `<rect x="${cx - 2.1}" y="${cy + 4.6}" width="4.2" height="3.3" fill="${SKIN_DARK}"/>`,
     `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${SKIN}" stroke="${OUTLINE}" stroke-width="2"/>`,
+    `<path d="M${cx - 3.1} ${cy + 4.2} A 3.8 3.8 0 0 0 ${cx + 3.1} ${cy + 4.2}" fill="none" stroke="${SKIN_DARK}" stroke-width="0.7" opacity="0.65"/>`,
+    `<circle cx="${cx - r + 0.4}" cy="${cy + 0.6}" r="0.55" fill="${SKIN_DARK}" opacity="0.75"/>`,
   ].join('');
 }
 
@@ -211,11 +233,12 @@ const SIDE_ORDER: readonly IconSide[] = ['player', 'enemy'];
 
 /**
  * 生成一张兵种图标的 SVG 源码。
- * 光栅尺寸取 160×160（而非 viewBox 的 48），保证在棋格内放大显示时不糊。
+ * 光栅 320×320（viewBox 仍是 48）——为细线、铆钉、褶皱留足采样密度；
+ * 显示时缩到棋格内约 89px，缩小不会糊，放大也不会碎。
  */
 export function unitIconSvg(kind: UnitClassKind, side: IconSide): string {
   const palette = PALETTES[side];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="160" height="160">${ART[kind](palette)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="320" height="320">${ART[kind](palette)}</svg>`;
 }
 
 /** 纹理 key，用于在 TextureManager 中取图。 */
